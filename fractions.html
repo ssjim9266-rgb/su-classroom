@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>分数，其实就是除法的另一种写法 · 溯的小课堂</title>
+<style>
+  :root {
+    --bg: #070c16;
+    --text: #e9eff8;
+    --muted: #92a3ba;
+    --amber: #f5b45f;
+    --amber-light: #ffdba6;
+    --teal: #73d6c3;
+    --rose: #ee9d9d;
+    --line: rgba(142, 170, 216, .17);
+    --line-soft: rgba(142, 170, 216, .10);
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    color: var(--text);
+    font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.8;
+    -webkit-font-smoothing: antialiased;
+    background:
+      radial-gradient(1000px 680px at 8% -10%, rgba(245, 180, 95, .16), transparent 62%),
+      radial-gradient(820px 580px at 98% 6%, rgba(115, 214, 195, .11), transparent 58%),
+      radial-gradient(900px 700px at 55% 110%, rgba(150, 130, 255, .12), transparent 62%),
+      var(--bg);
+    background-attachment: fixed;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 22px 70px; }
+
+  .topnav { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 26px 2px 0; font-size: 12.5px; color: var(--muted); flex-wrap: wrap; }
+  .topnav a { color: var(--amber-light); text-decoration: none; border-bottom: 1px dashed rgba(245, 180, 95, .35); padding-bottom: 2px; }
+  .topnav a:hover { color: #fff; }
+
+  .hero { padding: 40px 2px 26px; }
+  .kicker {
+    display: inline-flex; align-items: center; gap: 9px;
+    color: var(--amber-light); font-size: 12.5px; letter-spacing: .08em;
+    border: 1px solid rgba(245, 180, 95, .26); background: rgba(245, 180, 95, .07);
+    padding: 6px 13px; border-radius: 999px;
+  }
+  .kicker i { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); display: inline-block; }
+  h1 { font-size: clamp(34px, 6.2vw, 58px); line-height: 1.2; letter-spacing: -.03em; font-weight: 800; margin: 20px 0 16px; }
+  h1 em { font-style: normal; color: var(--amber); }
+  .lede { font-size: 18px; color: #bdcbe0; max-width: 650px; margin: 0; }
+  .hero-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 26px; }
+  .hero-chip { padding: 7px 14px; border-radius: 12px; font-size: 14px; color: #dce8f7; background: rgba(255, 255, 255, .045); border: 1px solid var(--line-soft); }
+  .hero-chip b { color: var(--amber-light); font-weight: 700; }
+  .hero-arrow { color: #5e708a; font-size: 15px; }
+
+  .card {
+    margin: 24px 0; padding: 30px 30px 28px; border-radius: calc(var(--radius) + 6px);
+    background: linear-gradient(180deg, rgba(18, 29, 48, .93), rgba(11, 19, 33, .94));
+    border: 1px solid var(--line);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .035);
+  }
+  .section-head { display: flex; align-items: center; gap: 13px; margin-bottom: 8px; }
+  .step {
+    flex: none; font: 600 11.5px/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+    color: var(--amber-light); letter-spacing: .08em;
+    border: 1px solid rgba(245, 180, 95, .3); background: rgba(245, 180, 95, .09);
+    padding: 8px 10px; border-radius: 999px;
+  }
+  h2 { font-size: clamp(22px, 3.2vw, 29px); line-height: 1.35; margin: 0; font-weight: 700; letter-spacing: -.01em; }
+  h3 { font-size: 16px; line-height: 1.65; margin: 8px 0 0; font-weight: 600; color: #dbe7f6; }
+  .card > p { margin: 12px 0 0; color: #c1cfe2; }
+  .card > p.small, .small { font-size: 13.5px; color: var(--muted); line-height: 1.75; }
+  strong { color: #fff; font-weight: 700; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .9em;
+    color: var(--amber-light); background: rgba(245, 180, 95, .09);
+    padding: 1px 6px; border-radius: 6px;
+  }
+
+  .setup { display: flex; flex-wrap: wrap; gap: 14px 26px; align-items: center; margin: 20px 0 0; }
+  .slider { display: flex; align-items: center; gap: 9px; font-size: 14px; color: #c5d2e5; white-space: nowrap; }
+  .slider input[type="range"] { width: 140px; accent-color: var(--amber); cursor: pointer; }
+  .slider output { font: 700 15px ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--amber-light); min-width: 22px; text-align: right; }
+  .presets { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .preset {
+    appearance: none; cursor: pointer; font-family: inherit; font-size: 12.5px; font-weight: 600;
+    color: #dbe7f6; background: rgba(255, 255, 255, .045); border: 1px solid rgba(142, 170, 216, .2);
+    padding: 6px 12px; border-radius: 999px; transition: background .15s ease, border-color .15s ease;
+  }
+  .preset:hover { background: rgba(255, 255, 255, .085); border-color: rgba(245, 180, 95, .35); }
+
+  .scene {
+    margin-top: 18px; padding: 18px; border-radius: 18px;
+    background: rgba(3, 7, 14, .56); border: 1px solid var(--line-soft);
+    display: grid; gap: 16px;
+  }
+  .area-label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+  .count-badge {
+    font: 700 12px ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--amber-light);
+    background: rgba(245, 180, 95, .11); border: 1px solid rgba(245, 180, 95, .2);
+    padding: 1px 8px; border-radius: 999px;
+  }
+
+  /* 切片条 */
+  .bar { display: flex; gap: 4px; width: 100%; height: 46px; }
+  .bar .slice {
+    flex: 1 1 0; min-width: 0; border-radius: 7px;
+    background: rgba(255, 255, 255, .045); border: 1px solid rgba(142, 170, 216, .14);
+    transition: background .16s ease;
+  }
+  .bar .slice.on {
+    background: linear-gradient(180deg, #f9ca80, #eaa94a);
+    border-color: rgba(255, 220, 160, .4);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 2px 8px rgba(234, 169, 74, .18);
+  }
+  .bar.slim { height: 24px; gap: 2px; }
+  .bar.slim .slice { border-radius: 4px; }
+  .bar.small { height: 20px; gap: 2px; width: 106px; }
+  .bar.small .slice { border-radius: 3px; }
+
+  .readout { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
+  .big-frac {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-width: 96px; padding: 10px 22px; border-radius: 16px;
+    background: rgba(255, 255, 255, .035); border: 1px solid var(--line-soft);
+    font: 800 40px/1 "Noto Sans SC", "Microsoft YaHei", sans-serif; color: #fff;
+    font-variant-numeric: tabular-nums;
+  }
+  .frac-rule { display: block; width: 100%; min-width: 48px; height: 3px; background: var(--amber); border-radius: 2px; margin: 8px 0; }
+  .readout-text { flex: 1 1 240px; }
+  .readout-title { font-size: 14px; color: #c6d4e6; }
+  .readout-value { font-size: 19px; font-weight: 700; color: var(--amber-light); font-variant-numeric: tabular-nums; margin-top: 4px; }
+  .readout-small { font-size: 12.5px; color: var(--muted); margin-top: 3px; min-height: 1.2em; }
+
+  .numline-wrap { margin-top: 0; }
+  .numline { position: relative; height: 40px; margin: 0 10px; }
+  .numline .rail, .numline .fill { position: absolute; top: 19px; height: 2px; border-radius: 2px; }
+  .numline .rail { left: 0; right: 0; background: rgba(142, 170, 216, .22); }
+  .numline .fill { left: 0; background: var(--amber); opacity: .72; }
+  .numline .tick { position: absolute; top: 13px; width: 1px; height: 13px; background: rgba(142, 170, 216, .32); transform: translateX(-50%); }
+  .numline .dot {
+    position: absolute; top: 11px; width: 18px; height: 18px; border-radius: 50%;
+    background: var(--amber); box-shadow: 0 0 0 5px rgba(245, 180, 95, .15), 0 0 16px rgba(245, 180, 95, .55);
+    transform: translateX(-50%); transition: left .15s ease;
+  }
+  .numline-ends { display: flex; justify-content: space-between; margin: 0 4px; font: 12px ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--muted); }
+
+  /* 分糖：余数变分数 */
+  .per-plate { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; min-height: 44px; }
+  .whole-label { font-size: 12.5px; color: var(--muted); }
+  .whole-candies { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .candy {
+    width: 20px; height: 20px; border-radius: 50%; display: inline-block; flex: none;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .38), inset 0 1px 2px rgba(255, 255, 255, .55);
+  }
+  .candy.k0 { background: radial-gradient(circle at 34% 30%, #fff5d4, #ffc267 52%, #c87a26); }
+  .candy.k1 { background: radial-gradient(circle at 34% 30%, #ffe3dc, #f1978d 52%, #b95751); }
+  .candy.k2 { background: radial-gradient(circle at 34% 30%, #ddfff5, #7cdcc6 52%, #309c8a); }
+  .candy.k3 { background: radial-gradient(circle at 34% 30%, #f0eaff, #b7a5ff 52%, #7661c9); }
+  .plus { color: var(--muted); font-size: 18px; }
+  .mini-frac-wrap { display: inline-flex; align-items: center; gap: 8px; }
+  .mini-frac-label { font-size: 12.5px; color: var(--amber-light); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+  .done-tag { font-size: 12.5px; color: var(--teal); }
+  .rem-hint { margin-top: 12px; font-size: 13.5px; color: var(--muted); line-height: 1.75; }
+
+  .result { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--line-soft); }
+  .equation { font-size: clamp(26px, 4vw, 36px); font-weight: 800; letter-spacing: .01em; line-height: 1.4; color: #fff; font-variant-numeric: tabular-nums; }
+  .equation.small-eq { font-size: clamp(17px, 2.4vw, 21px); font-weight: 700; color: #c5d4e8; margin-top: 4px; letter-spacing: 0; }
+  .ifrac {
+    display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center;
+    line-height: 1.05; margin: 0 3px; font-size: .86em; font-weight: 800;
+  }
+  .ifrac > span:first-child { border-bottom: 2px solid currentColor; padding: 0 4px 2px; }
+  .ifrac > span:last-child { padding-top: 2px; }
+  .callout {
+    margin-top: 14px; padding: 12px 14px; border-radius: 12px; font-size: 14px; line-height: 1.8;
+    color: #d3efe7; background: rgba(115, 214, 195, .075); border: 1px solid rgba(115, 214, 195, .23);
+  }
+
+  /* 分数线 = 除号 */
+  .bridge { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 16px; margin-top: 18px; align-items: stretch; }
+  .guide {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    padding: 18px 16px; border-radius: 16px; background: rgba(3, 7, 14, .46); border: 1px solid var(--line-soft);
+  }
+  .guide-top, .guide-bottom { font-size: 12.5px; color: #c5d4e6; line-height: 1.6; }
+  .guide-frac { display: flex; flex-direction: column; align-items: center; font-size: 54px; font-weight: 800; line-height: 1.08; margin: 10px 0; color: #fff; }
+  .guide-line { display: block; width: 84px; height: 3px; background: var(--amber); border-radius: 2px; margin: 5px 0; }
+  .guide-caption { font-size: 12px; color: var(--amber-light); margin-top: 8px; }
+  .bridge-examples {
+    padding: 16px 18px; border-radius: 16px; background: rgba(3, 7, 14, .46); border: 1px solid var(--line-soft);
+    display: flex; flex-direction: column; justify-content: center; gap: 5px;
+  }
+  .ex { display: flex; align-items: center; gap: 14px; font-size: 15px; color: #dbe7f6; }
+  .ex-frac {
+    display: inline-flex; flex-direction: column; align-items: center; min-width: 38px;
+    font: 800 18px/1.1 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--amber-light);
+  }
+  .ex-frac > span:first-child { border-bottom: 2px solid currentColor; padding: 0 3px 2px; }
+  .ex-frac > span:last-child { padding-top: 2px; }
+  .ex-eq { font: 600 14px ui-monospace, SFMono-Regular, Consolas, monospace; color: #cbd8e8; }
+  .ex-note { margin-top: 8px; }
+
+  /* 等价分数三条 */
+  .eqbars { display: grid; gap: 12px; margin-top: 16px; padding: 16px 18px; border-radius: 16px; background: rgba(3, 7, 14, .46); border: 1px solid var(--line-soft); }
+  .eqrow { display: flex; align-items: center; gap: 14px; }
+  .eqlabel { flex: none; width: 44px; text-align: right; font: 700 14px ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--amber-light); }
+  .eqbar { flex: 1 1 auto; width: auto; }
+
+  /* 三句话 */
+  .three { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 12px; margin-top: 16px; }
+  .rule { padding: 15px 16px 14px; border-radius: 14px; background: rgba(3, 7, 14, .46); border: 1px solid var(--line-soft); }
+  .rnum {
+    display: inline-flex; width: 25px; height: 25px; align-items: center; justify-content: center;
+    border-radius: 50%; border: 1px solid rgba(245, 180, 95, .3); background: rgba(245, 180, 95, .1);
+    color: var(--amber-light); font: 700 12px ui-monospace, SFMono-Regular, Consolas, monospace; margin-right: 8px;
+  }
+  .rule b { font-size: 15.5px; color: #fff; }
+  .rule p { margin: 7px 0 0; font-size: 13.5px; color: #b4c3d8; line-height: 1.8; }
+  .edge { margin-top: 16px; padding: 13px 15px; border-radius: 12px; background: rgba(255, 255, 255, .028); border: 1px solid var(--line-soft); font-size: 13.5px; color: #b6c5d9; line-height: 1.85; }
+  .edge b { color: #dce9f8; }
+
+  /* 小测验 */
+  .quiz { display: grid; gap: 12px; margin-top: 14px; }
+  .q { padding: 14px 16px 12px; border-radius: 14px; background: rgba(3, 7, 14, .46); border: 1px solid var(--line-soft); }
+  .qtext { margin: 0; font-size: 15px; color: #dfe9f6; font-weight: 600; }
+  .qtext > span { display: inline-flex; width: 23px; height: 23px; align-items: center; justify-content: center; margin-right: 8px; border-radius: 50%; background: rgba(115, 214, 195, .1); border: 1px solid rgba(115, 214, 195, .25); color: var(--teal); font: 700 12px ui-monospace, SFMono-Regular, Consolas, monospace; vertical-align: 1px; }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .opt {
+    appearance: none; cursor: pointer; font-family: inherit; font-size: 13.5px; font-weight: 600; line-height: 1;
+    color: #d5e1f1; background: rgba(255, 255, 255, .04); border: 1px solid rgba(142, 170, 216, .2);
+    padding: 9px 14px; border-radius: 10px; transition: background .15s ease, border-color .15s ease;
+  }
+  .opt:hover { background: rgba(255, 255, 255, .08); }
+  .opt.correct { background: rgba(115, 214, 195, .16); border-color: rgba(115, 214, 195, .55); color: #d9fff5; }
+  .opt.wrong { background: rgba(238, 157, 157, .11); border-color: rgba(238, 157, 157, .45); color: #ffd8d8; }
+  .opt.dim { opacity: .45; }
+  .feedback { min-height: 22px; margin-top: 7px; font-size: 13px; line-height: 1.6; color: var(--muted); }
+
+  /* 展开 */
+  details.more { padding: 0; overflow: hidden; }
+  details.more summary {
+    cursor: pointer; list-style: none; padding: 22px 26px; font-size: 17px; font-weight: 700;
+    color: var(--amber-light); user-select: none;
+  }
+  details.more summary::-webkit-details-marker { display: none; }
+  details.more summary::before { content: "+"; display: inline-block; width: 24px; color: var(--amber); font-weight: 500; }
+  details.more[open] summary::before { content: "−"; }
+  details.more summary span { font-weight: 400; font-size: 13px; color: var(--muted); margin-left: 8px; }
+  details.more .more-body { padding: 0 26px 24px; }
+  .stepbox { display: flex; gap: 12px; align-items: flex-start; padding: 11px 13px; margin-top: 9px; border-radius: 12px; background: rgba(255, 255, 255, .03); border: 1px solid var(--line-soft); font-size: 14px; color: #c6d4e6; line-height: 1.8; }
+  .stepnum { flex: none; width: 23px; height: 23px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(245, 180, 95, .1); border: 1px solid rgba(245, 180, 95, .25); color: var(--amber-light); font: 700 12px ui-monospace, SFMono-Regular, Consolas, monospace; margin-top: 2px; }
+
+  .foot { text-align: center; color: #6e8099; font-size: 12.5px; margin: 38px 0 0; line-height: 1.8; }
+  .foot b { color: #9eb0c9; font-weight: 600; }
+  .foot a { color: var(--amber-light); text-decoration: none; border-bottom: 1px dashed rgba(245, 180, 95, .35); }
+
+  @media (max-width: 640px) {
+    .wrap { padding: 0 14px 50px; }
+    .topnav { padding-top: 18px; }
+    .hero { padding: 28px 4px 16px; }
+    .card { padding: 21px 18px 20px; margin: 16px 0; border-radius: 20px; }
+    .section-head { gap: 10px; align-items: flex-start; }
+    .step { margin-top: 3px; }
+    .scene { padding: 13px; }
+    .slider input[type="range"] { width: 112px; }
+    .bridge { grid-template-columns: 1fr; }
+    .hero-row { gap: 7px; }
+    .hero-chip { font-size: 12.5px; padding: 5px 10px; }
+    details.more summary { padding: 18px 18px; }
+    details.more .more-body { padding: 0 18px 20px; }
+    .bar { gap: 3px; height: 40px; }
+    .big-frac { font-size: 34px; min-width: 86px; }
+    .guide-frac { font-size: 46px; }
+    .eqlabel { width: 38px; }
+    .ex { gap: 10px; flex-wrap: wrap; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .bar .slice, .numline .dot, .preset, .opt { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="topnav">
+    <a href="index.html">← 上一课：除法小课堂</a>
+    <span>溯的小课堂 · 第二课</span>
+  </nav>
+
+  <header class="hero">
+    <div class="kicker"><i></i>溯的小课堂 · 第二课</div>
+    <h1>分数，其实就是<br><em>除法的另一种写法</em></h1>
+    <p class="lede">上次分糖，除不尽就剩下了。这次把剩下的也分完——分数就出现了。</p>
+    <div class="hero-row" aria-hidden="true">
+      <span class="hero-chip"><b>3</b> 颗糖</span>
+      <span class="hero-arrow">÷</span>
+      <span class="hero-chip"><b>4</b> 个盘子</span>
+      <span class="hero-arrow">→</span>
+      <span class="hero-chip">每盘 <b>3/4</b> 颗</span>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- 01 切开糖条 -->
+    <section class="card" id="parts" aria-labelledby="parts-title">
+      <div class="section-head"><span class="step">01</span><h2 id="parts-title">先把一根糖条切开</h2></div>
+      <p>分数在说一件很朴素的事：<strong>把一整条平均切成几份，取其中几份。</strong> 拖一下滑杆，看它怎么变。</p>
+
+      <div class="setup">
+        <label class="slider" for="denRange">
+          <span>切成</span>
+          <input id="denRange" type="range" min="2" max="8" step="1" value="4" aria-label="平均切成几份">
+          <output id="denOut" for="denRange">4</output>
+          <span>份</span>
+        </label>
+        <label class="slider" for="numRange">
+          <span>取</span>
+          <input id="numRange" type="range" min="0" max="4" step="1" value="3" aria-label="取其中几份">
+          <output id="numOut" for="numRange">3</output>
+          <span>份</span>
+        </label>
+      </div>
+
+      <div class="scene">
+        <div>
+          <div class="area-label"><span>一条糖条</span><span style="opacity:.65">平均切，每一份一样大</span></div>
+          <div class="bar" id="sliceBar" aria-hidden="true"></div>
+        </div>
+
+        <div class="readout">
+          <div class="big-frac" aria-label="分数">
+            <span id="fracNum">3</span>
+            <span class="frac-rule"></span>
+            <span id="fracDen">4</span>
+          </div>
+          <div class="readout-text">
+            <div class="readout-title" id="fracExplain">平均分成 4 份，取其中 3 份</div>
+            <div class="readout-value" id="fracValue">= 3 ÷ 4 = 0.75</div>
+            <div class="readout-small" id="fracSimplified"></div>
+          </div>
+        </div>
+
+        <div class="numline-wrap">
+          <div class="area-label"><span>分数也是数轴上的一个点</span></div>
+          <div class="numline" id="numline" aria-hidden="true"></div>
+          <div class="numline-ends"><span>0</span><span>1</span></div>
+        </div>
+      </div>
+
+      <p class="small">上面那个数是<strong>分子</strong>（取了几份），下面那个数是<strong>分母</strong>（平均切成几份）。中间的横线叫分数线。</p>
+    </section>
+
+    <!-- 02 余数变分数 -->
+    <section class="card" id="share" aria-labelledby="share-title">
+      <div class="section-head"><span class="step">02</span><h2 id="share-title">除不尽的时候，分数来接手</h2></div>
+      <p>上次分糖，除不尽会剩下几颗。现在<strong>把剩下的也平均切开</strong>分给每个盘子——每盘分到多少，就能用分数说清楚了。</p>
+
+      <div class="setup">
+        <label class="slider" for="totalRange">
+          <span>糖果</span>
+          <input id="totalRange" type="range" min="1" max="16" step="1" value="3" aria-label="糖果数量">
+          <output id="totalOut" for="totalRange">3</output>
+          <span>颗</span>
+        </label>
+        <label class="slider" for="platesRange">
+          <span>盘子</span>
+          <input id="platesRange" type="range" min="2" max="6" step="1" value="4" aria-label="盘子数量">
+          <output id="platesOut" for="platesRange">4</output>
+          <span>个</span>
+        </label>
+        <div class="presets" aria-label="例子">
+          <button type="button" class="preset" data-total="3" data-plates="4">3 ÷ 4</button>
+          <button type="button" class="preset" data-total="14" data-plates="4">14 ÷ 4</button>
+          <button type="button" class="preset" data-total="12" data-plates="3">12 ÷ 3</button>
+          <button type="button" class="preset" data-total="5" data-plates="2">5 ÷ 2</button>
+        </div>
+      </div>
+
+      <div class="scene">
+        <div>
+          <div class="area-label"><span>每个盘子分到</span><span class="count-badge" id="plateCount">3/4 颗</span></div>
+          <div class="per-plate" id="perPlate" aria-live="polite"></div>
+          <div class="rem-hint" id="remHint"></div>
+        </div>
+      </div>
+
+      <div class="result">
+        <div class="equation" id="eqFrac"></div>
+        <div class="equation small-eq" id="eqDiv"></div>
+        <div class="callout" id="fracNote"></div>
+        <p class="small">看出来了吗？<strong>分子 = 被除数，分母 = 除数，分数线 = 除号。</strong></p>
+      </div>
+    </section>
+
+    <!-- 03 分数线 = 除号 -->
+    <section class="card" id="bridge" aria-labelledby="bridge-title">
+      <div class="section-head"><span class="step">03</span><h2 id="bridge-title">分数线和除号，是同一个东西</h2></div>
+      <p>把分数线看成「÷」，分数就变成了一道除法题。上面是被除数，下面是除数。</p>
+
+      <div class="bridge">
+        <div class="guide">
+          <div class="guide-top">上面的数 = 分子 = 被除数</div>
+          <div class="guide-frac"><span>3</span><span class="guide-line"></span><span>4</span></div>
+          <div class="guide-bottom">下面的数 = 分母 = 除数</div>
+          <div class="guide-caption">中间的横线 = 分数线 = 除号</div>
+        </div>
+        <div class="bridge-examples">
+          <div class="ex"><span class="ex-frac"><span>3</span><span>4</span></span><span class="ex-eq">= 3 ÷ 4 = 0.75</span></div>
+          <div class="ex"><span class="ex-frac"><span>1</span><span>2</span></span><span class="ex-eq">= 1 ÷ 2 = 0.5</span></div>
+          <div class="ex"><span class="ex-frac"><span>12</span><span>3</span></span><span class="ex-eq">= 12 ÷ 3 = 4</span></div>
+          <div class="ex"><span class="ex-frac"><span>5</span><span>4</span></span><span class="ex-eq">= 5 ÷ 4 = 1.25</span></div>
+          <p class="small ex-note">所以记住一句：<strong>分数就是除法；除法也能写成分数。</strong>（分母不能是 0，就像除数不能是 0。）</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 同一个数，不同切法 -->
+    <section class="card" id="same" aria-labelledby="same-title">
+      <div class="section-head"><span class="step">04</span><h2 id="same-title">同一个数，不同的切法</h2></div>
+      <p>把糖条切得更细，取的份数也跟着变多——<strong>量没有变。</strong> 下面三条一样长，涂色的部分也一样多。</p>
+
+      <div class="eqbars">
+        <div class="eqrow"><span class="eqlabel">1/2</span><div class="bar slim eqbar" data-num="1" data-den="2" aria-hidden="true"></div></div>
+        <div class="eqrow"><span class="eqlabel">2/4</span><div class="bar slim eqbar" data-num="2" data-den="4" aria-hidden="true"></div></div>
+        <div class="eqrow"><span class="eqlabel">4/8</span><div class="bar slim eqbar" data-num="4" data-den="8" aria-hidden="true"></div></div>
+      </div>
+
+      <p class="small">切细一倍，分子和分母同时 ×2；合起来，同时 ÷2——分数值不变。比如 <code>3/4 = 6/8 = 9/12</code>；<code>2/4</code> 也可以写成更简单的 <code>1/2</code>。用除法看也一样：2 ÷ 4 = 0.5，1 ÷ 2 = 0.5。</p>
+    </section>
+
+    <!-- 05 三句话 -->
+    <section class="card" id="rules" aria-labelledby="rules-title">
+      <div class="section-head"><span class="step">05</span><h2 id="rules-title">三句话，把分数揣兜里</h2></div>
+      <div class="three">
+        <div class="rule">
+          <span class="rnum">1</span><b>分数是平均分。</b>
+          <p>分母 = 平均切成几份，分子 = 取了几份。例如 3/4：切成 4 份，取 3 份。</p>
+        </div>
+        <div class="rule">
+          <span class="rnum">2</span><b>分数就是除法。</b>
+          <p>分子 ÷ 分母 = 分数的值。3/4 = 3 ÷ 4；分数线就是除号。</p>
+        </div>
+        <div class="rule">
+          <span class="rnum">3</span><b>除不尽时，分数写准确。</b>
+          <p>余数做分子、除数做分母：14 ÷ 4 = 3 又 2/4 = 3 1/2。分数不一定小于 1。</p>
+        </div>
+      </div>
+      <div class="edge">
+        <b>别忘了：</b> 分母不能是 0（除数也不能是 0）。0 放在上面没关系：0/5 = 0 ÷ 5 = 0。
+      </div>
+    </section>
+
+    <!-- 06 小测验 -->
+    <section class="card" id="quiz" aria-labelledby="quiz-title">
+      <div class="section-head"><span class="step">06</span><h2 id="quiz-title">轮到你：三道小题</h2></div>
+      <p class="small">点你觉得对的答案；点错了可以再选。</p>
+      <div class="quiz">
+        <div class="q" data-good="对，3 ÷ 4 = 3/4：被除数 3 做分子，除数 4 做分母。" data-bad="再想想：被除数做分子，除数做分母。">
+          <p class="qtext"><span>1</span>把 3 ÷ 4 写成分数，是下面哪个？</p>
+          <div class="opts">
+            <button type="button" class="opt">4/3</button>
+            <button type="button" class="opt" data-ok="1">3/4</button>
+            <button type="button" class="opt">3 × 4</button>
+          </div>
+          <div class="feedback" aria-live="polite"></div>
+        </div>
+        <div class="q" data-good="对：余数 2 做分子，除数 4 做分母——3 又 2/4 = 3 又 1/2。" data-bad="再想想：14 ÷ 4 = 3 余 2；余数做分子，除数做分母。">
+          <p class="qtext"><span>2</span>14 ÷ 4 = 3 余 2，写成分数是？</p>
+          <div class="opts">
+            <button type="button" class="opt" data-ok="1">3 又 2/4</button>
+            <button type="button" class="opt">3 又 4/2</button>
+            <button type="button" class="opt">2 又 3/4</button>
+          </div>
+          <div class="feedback" aria-live="polite"></div>
+        </div>
+        <div class="q" data-good="对：4/4 = 4 ÷ 4 = 1；4/1 才等于 4。" data-bad="再想想：4/4 就是 4 ÷ 4。">
+          <p class="qtext"><span>3</span>下面哪个分数等于 1？</p>
+          <div class="opts">
+            <button type="button" class="opt">1/4</button>
+            <button type="button" class="opt" data-ok="1">4/4</button>
+            <button type="button" class="opt">4/1</button>
+          </div>
+          <div class="feedback" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 再往前一点 -->
+    <details class="card more">
+      <summary>再往前一点：分数不只是「小于 1 的几份」<span>（三个小补充）</span></summary>
+      <div class="more-body">
+        <div class="stepbox"><span class="stepnum">1</span><div><b>分数也会长大。</b> 分子比分母大时，分数大于 1：5/4 = 1 又 1/4 = 1.25；14/4 = 3 又 1/2。带分数读作「整数 + 分数」，比如 3 又 2/4 就是 3 + 2/4。</div></div>
+        <div class="stepbox"><span class="stepnum">2</span><div><b>分数可以写成小数。</b> 用分子除以分母就行：3/4 = 3 ÷ 4 = 0.75；1/3 = 1 ÷ 3 = 0.333…（除不尽时，小数会一直循环）。</div></div>
+        <div class="stepbox"><span class="stepnum">3</span><div><b>分数还和「比」相通。</b> 3 : 4 可以写成 3/4；不过「比」说的是两个量的关系，分数在这里是一个数。</div></div>
+        <p class="small">先把最要紧的记住：分数 = 平均分 + 除法。剩下的，以后做题会慢慢熟。</p>
+      </div>
+    </details>
+
+  </main>
+
+  <footer class="foot">
+    <p style="margin:0 0 6px"><a href="index.html">← 上一课：除法小课堂</a></p>
+    <b>溯的小课堂</b> · 第二课 · 2027-01-01 · 一个不联网也能玩的分数入门页
+  </footer>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  function gcd(a, b) {
+    a = Math.abs(a); b = Math.abs(b);
+    while (b) { var t = a % b; a = b; b = t; }
+    return a;
+  }
+  function slicesHtml(n, m) {
+    var s = '';
+    for (var i = 0; i < n; i++) s += '<span class="slice' + (i < m ? ' on' : '') + '"></span>';
+    return s;
+  }
+  function ifrac(a, b) {
+    return '<span class="ifrac"><span>' + a + '</span><span>' + b + '</span></span>';
+  }
+  function isTerminating(n) {
+    var x = n;
+    while (x % 2 === 0) x /= 2;
+    while (x % 5 === 0) x /= 5;
+    return x === 1;
+  }
+  function decText(m, n) {
+    if (m === 0) return '0';
+    if (m % n === 0) return String(m / n);
+    if (isTerminating(n)) return (m / n).toFixed(4).replace(/0+$/, '').replace(/\.$/, '');
+    return (m / n).toFixed(3) + '…';
+  }
+
+  /* ── 01 切开糖条 ─────────────────────────── */
+  var denRange = $('denRange'), numRange = $('numRange');
+  var denOut = $('denOut'), numOut = $('numOut');
+  var sliceBar = $('sliceBar'), fracNum = $('fracNum'), fracDen = $('fracDen');
+  var fracExplain = $('fracExplain'), fracValue = $('fracValue'), fracSimplified = $('fracSimplified'), numline = $('numline');
+
+  function renderSlice() {
+    var n = Math.max(2, Math.min(8, Number(denRange.value) || 2));
+    numRange.max = String(n);
+    var m = Math.max(0, Math.min(n, Number(numRange.value) || 0));
+    numRange.value = String(m);
+    denRange.value = String(n);
+    denOut.textContent = String(n);
+    numOut.textContent = String(m);
+    sliceBar.innerHTML = slicesHtml(n, m);
+    fracNum.textContent = String(m);
+    fracDen.textContent = String(n);
+
+    if (m === 0) {
+      fracExplain.textContent = '一份都没取，就是 0';
+      fracValue.textContent = '= 0';
+    } else if (m === n) {
+      fracExplain.textContent = '把 ' + n + ' 份全取了，就是 1 整条';
+      fracValue.textContent = '= ' + n + ' ÷ ' + n + ' = 1';
+    } else {
+      fracExplain.textContent = '平均分成 ' + n + ' 份，取其中 ' + m + ' 份';
+      fracValue.textContent = '= ' + m + ' ÷ ' + n + ' ' + (isTerminating(n) || m % n === 0 ? '= ' : '≈ ') + decText(m, n);
+    }
+
+    var g = gcd(m, n);
+    fracSimplified.textContent = (m > 0 && m < n && g > 1)
+      ? ('同一个点，也可以写成 ' + (m / g) + '/' + (n / g) + '（切法不同，值一样）')
+      : '';
+
+    var ticks = '';
+    for (var i = 0; i <= n; i++) ticks += '<span class="tick" style="left:' + (i / n * 100) + '%"></span>';
+    var pos = (m / n * 100) + '%';
+    numline.innerHTML = '<span class="rail"></span><span class="fill" style="width:' + pos + '"></span>' + ticks + '<span class="dot" style="left:' + pos + '"></span>';
+  }
+  denRange.addEventListener('input', renderSlice);
+  numRange.addEventListener('input', renderSlice);
+
+  /* ── 02 分糖：余数变分数 ─────────────────── */
+  var totalRange = $('totalRange'), platesRange = $('platesRange');
+  var totalOut = $('totalOut'), platesOut = $('platesOut');
+  var plateCount = $('plateCount'), perPlate = $('perPlate'), remHint = $('remHint');
+  var eqFrac = $('eqFrac'), eqDiv = $('eqDiv'), fracNote = $('fracNote');
+
+  function renderShare() {
+    var N = Math.max(1, Math.min(16, Number(totalRange.value) || 1));
+    var K = Math.max(2, Math.min(6, Number(platesRange.value) || 2));
+    totalRange.value = String(N);
+    platesRange.value = String(K);
+    totalOut.textContent = String(N);
+    platesOut.textContent = String(K);
+
+    var Q = Math.floor(N / K), R = N % K;
+    var gR = R > 0 ? gcd(R, K) : 1;
+
+    var html = '';
+    if (Q > 0) {
+      html += '<span class="whole-label">整颗</span><span class="whole-candies">';
+      for (var i = 0; i < Q; i++) html += '<span class="candy k' + (i % 4) + '"></span>';
+      html += '</span>';
+    }
+    if (R > 0) {
+      if (Q > 0) html += '<span class="plus">+</span>';
+      html += '<span class="mini-frac-wrap"><span class="bar small" aria-hidden="true">' + slicesHtml(K, R) + '</span><span class="mini-frac-label">' + R + '/' + K + ' 颗</span></span>';
+    } else {
+      html += '<span class="done-tag">正好分完，没有零头</span>';
+    }
+    perPlate.innerHTML = html;
+
+    plateCount.textContent = R === 0 ? (Q + ' 颗') : (Q === 0 ? (R + '/' + K + ' 颗') : (Q + ' 又 ' + R + '/' + K + ' 颗'));
+
+    var eq = ifrac(N, K);
+    if (R === 0) {
+      eq += ' = ' + Q;
+    } else if (Q === 0) {
+      if (gR > 1) eq += ' = ' + ifrac(R / gR, K / gR);
+    } else {
+      eq += ' = ' + Q + ' 又 ' + ifrac(R, K);
+      if (gR > 1) eq += ' = ' + Q + ' 又 ' + ifrac(R / gR, K / gR);
+    }
+    eqFrac.innerHTML = eq;
+    eqDiv.textContent = N + ' ÷ ' + K + ' = ' + Q + (R > 0 ? ' …… 余 ' + R : '');
+
+    remHint.textContent = R > 0
+      ? ('余下的 ' + R + ' 颗，每颗平均切成 ' + K + ' 份，每个盘子拿 ' + R + ' 份 —— 也就是 ' + R + '/' + K + ' 颗。' + (gR > 1 ? '（' + R + '/' + K + ' 和 ' + (R / gR) + '/' + (K / gR) + ' 一样多。）' : ''))
+      : ('没有余数，每盘正好 ' + Q + ' 颗整的。');
+
+    if (R === 0) {
+      fracNote.innerHTML = '正好分完：每盘 ' + Q + ' 颗。分数 ' + ifrac(N, K) + ' 的值就是 ' + Q + '。';
+    } else if (Q === 0) {
+      fracNote.innerHTML = '不够每个盘子一整颗 —— 把 ' + N + ' 颗平均分给 ' + K + ' 个盘子，每盘就是 ' + ifrac(N, K) + ' 颗。';
+    } else {
+      fracNote.innerHTML = '每盘先拿 ' + Q + ' 颗整的；余下的 ' + R + ' 颗再平均分给 ' + K + ' 个盘子，每盘再得 ' + ifrac(R, K) + ' 颗。所以每盘是 ' + Q + ' 又 ' + ifrac(R, K) + ' 颗。';
+    }
+  }
+  totalRange.addEventListener('input', renderShare);
+  platesRange.addEventListener('input', renderShare);
+
+  var presets = document.querySelectorAll('.preset');
+  Array.prototype.forEach.call(presets, function (b) {
+    b.addEventListener('click', function () {
+      totalRange.value = b.getAttribute('data-total');
+      platesRange.value = b.getAttribute('data-plates');
+      renderShare();
+    });
+  });
+
+  /* ── 04 等价分数条 ───────────────────────── */
+  var eqBars = document.querySelectorAll('.eqbar');
+  Array.prototype.forEach.call(eqBars, function (b) {
+    var n = Number(b.getAttribute('data-den')), m = Number(b.getAttribute('data-num'));
+    b.innerHTML = slicesHtml(n, m);
+  });
+
+  /* ── 06 小测验 ────────────────────────────── */
+  var qs = document.querySelectorAll('.q');
+  Array.prototype.forEach.call(qs, function (q) {
+    var fb = q.querySelector('.feedback');
+    var opts = q.querySelectorAll('.opt');
+    Array.prototype.forEach.call(opts, function (btn) {
+      btn.addEventListener('click', function () {
+        if (q.getAttribute('data-answered') === '1') return;
+        if (btn.getAttribute('data-ok') === '1') {
+          btn.classList.add('correct');
+          fb.textContent = q.getAttribute('data-good') || '对！';
+          fb.style.color = 'var(--teal)';
+          q.setAttribute('data-answered', '1');
+          Array.prototype.forEach.call(opts, function (other) { if (other !== btn) other.classList.add('dim'); });
+        } else {
+          btn.classList.add('wrong');
+          fb.textContent = q.getAttribute('data-bad') || '再想想。';
+          fb.style.color = 'var(--rose)';
+        }
+      });
+    });
+  });
+
+  /* ── 启动 ─────────────────────────────────── */
+  denRange.value = '4';
+  numRange.max = '4';
+  numRange.value = '3';
+  renderSlice();
+  totalRange.value = '3';
+  platesRange.value = '4';
+  renderShare();
+})();
+</script>
+</body>
+</html>
