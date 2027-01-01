@@ -216,6 +216,12 @@
   .ex-frac > span:last-child { padding-top: 2px; }
   .ex-eq { font: 600 14px ui-monospace, SFMono-Regular, Consolas, monospace; color: #cbd8e8; }
   .ex-note { margin-top: 8px; }
+  .aside {
+    margin-top: 16px; padding: 13px 15px; border-radius: 12px;
+    background: rgba(245, 180, 95, .055); border: 1px solid rgba(245, 180, 95, .2);
+    font-size: 13.5px; color: #d6e0ee; line-height: 1.9;
+  }
+  .aside b { color: var(--amber-light); }
 
   /* 等价分数三条 */
   .eqbars { display: grid; gap: 12px; margin-top: 16px; padding: 16px 18px; border-radius: 16px; background: rgba(3, 7, 14, .46); border: 1px solid var(--line-soft); }
@@ -446,6 +452,13 @@
           <div class="ex"><span class="ex-frac"><span>5</span><span>4</span></span><span class="ex-eq">= 5 ÷ 4 = 1.25</span></div>
           <p class="small ex-note">所以记住一句：<strong>分数就是除法；除法也能写成分数。</strong>（分母不能是 0，就像除数不能是 0。）</p>
         </div>
+      </div>
+
+      <div class="aside">
+        <b>再换一种读法：a ÷ b =「a 是 b 的多少倍？」</b><br>
+        20 ÷ 4 = 5，因为 4 × 5 = 20 —— 20 是 4 的 5 倍。分数也一样：3/4 = 3 ÷ 4，说的是「3 是 4 的 3/4」（也就是 0.75 倍）。
+        分子 ≥ 分母时，这个倍数是 1 或更大（假分数）；分子 &lt; 分母时不到 1（真分数）。
+        说到底，这就是把乘法倒过来问：「b 乘几等于 a？」——缺的那个因数，就是分数 a/b 的值。
       </div>
     </section>
 
