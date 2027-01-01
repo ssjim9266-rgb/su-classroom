@@ -283,6 +283,28 @@
   .stepbox { display: flex; gap: 12px; align-items: flex-start; padding: 11px 13px; margin-top: 9px; border-radius: 12px; background: rgba(255, 255, 255, .03); border: 1px solid var(--line-soft); font-size: 14px; color: #c6d4e6; line-height: 1.8; }
   .stepnum { flex: none; width: 23px; height: 23px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(245, 180, 95, .1); border: 1px solid rgba(245, 180, 95, .25); color: var(--amber-light); font: 700 12px ui-monospace, SFMono-Regular, Consolas, monospace; margin-top: 2px; }
 
+  details.prereq {
+    margin: 18px 0 0; border-radius: 16px; background: rgba(3, 7, 14, .42);
+    border: 1px solid var(--line-soft);
+  }
+  details.prereq > summary {
+    cursor: pointer; list-style: none; padding: 12px 16px;
+    font-size: 13.5px; font-weight: 600; color: #c9d8ea; user-select: none;
+  }
+  details.prereq > summary::-webkit-details-marker { display: none; }
+  details.prereq > summary::before { content: "＋"; color: var(--amber); margin-right: 8px; font-weight: 500; }
+  details.prereq[open] > summary::before { content: "－"; }
+  details.prereq > summary span { font-weight: 400; color: var(--muted); font-size: 12.5px; }
+  details.prereq .prereq-body { padding: 2px 18px 16px; font-size: 13.5px; color: #b9c8dc; line-height: 1.85; }
+  details.prereq ul { margin: 0; padding-left: 18px; }
+  details.prereq li { margin: 5px 0; }
+  details.prereq li b { color: #e2edf9; }
+  details.prereq .tiny { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+  details.prereq a { color: var(--amber-light); }
+  details.prereq.inline { margin-top: 14px; background: rgba(255, 255, 255, .022); }
+  details.prereq.inline > summary { padding: 10px 14px; font-size: 12.5px; }
+  details.prereq.inline .prereq-body { padding: 2px 14px 12px; font-size: 12.5px; }
+
   .foot { text-align: center; color: #6e8099; font-size: 12.5px; margin: 38px 0 0; line-height: 1.8; }
   .foot b { color: #9eb0c9; font-weight: 600; }
   .foot a { color: var(--amber-light); text-decoration: none; border-bottom: 1px dashed rgba(245, 180, 95, .35); }
@@ -333,6 +355,18 @@
       <span class="hero-chip">每盘 <b>3/4</b> 颗</span>
     </div>
   </header>
+
+  <details class="prereq">
+    <summary>开工前看看：这一课默认你会这些 <span>（忘了就点开）</span></summary>
+    <div class="prereq-body">
+      <ul>
+        <li><b>整颗分 + 余数</b>：<code>14 ÷ 4 = 3 …… 余 2</code> 是“每盘先拿 3 颗整的，剩下 2 颗”。不会就<a href="index.html">先看第一课</a>。</li>
+        <li><b>“平均分”</b>：每一份一样大。</li>
+        <li><b>乘法</b>：<code>3 × 4 = 12</code> 就是 3 个 4 相加。</li>
+      </ul>
+      <p class="tiny">这一课不会用到很复杂的计算；分数本身会从头讲。</p>
+    </div>
+  </details>
 
   <main>
 
@@ -389,6 +423,13 @@
     <section class="card" id="share" aria-labelledby="share-title">
       <div class="section-head"><span class="step">02</span><h2 id="share-title">整颗分不完，就把糖切开</h2></div>
       <p>比如 2 颗糖分给 5 个盘子，每盘连一整颗都分不到。别急——<strong>糖可以切开。</strong> 拖滑杆，或者点下面的例子。</p>
+
+      <details class="prereq inline">
+        <summary>这里要用到：整颗分和余数 <span>（忘了就点开）</span></summary>
+        <div class="prereq-body">
+          先整颗整颗地分：每盘拿整颗，拿到不够每盘再拿一颗就停，停下来的那些就是余数。比如 <code>14 ÷ 4 = 3 …… 余 2</code>：每盘 3 颗整的，还剩 2 颗。忘了的话，第一课的<a href="index.html">分糖机</a>可以再分一遍。
+        </div>
+      </details>
 
       <div class="setup">
         <label class="slider" for="totalRange">
