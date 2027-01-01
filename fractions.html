@@ -253,6 +253,16 @@
   .opt.dim { opacity: .45; }
   .feedback { min-height: 22px; margin-top: 7px; font-size: 13px; line-height: 1.6; color: var(--muted); }
 
+  .terms { display: grid; gap: 8px; margin: 4px 0 12px; }
+  .term {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px;
+    padding: 10px 12px; border-radius: 12px; font-size: 13.5px; line-height: 1.7;
+    background: rgba(245, 180, 95, .045); border: 1px solid rgba(245, 180, 95, .17); color: #cfdbea;
+  }
+  .term b { color: var(--amber-light); font-size: 14px; min-width: 54px; }
+  .term span { color: var(--muted); }
+  .term em { font-style: normal; margin-left: auto; color: #dbe7f6; }
+
   /* 展开 */
   details.more { padding: 0; overflow: hidden; }
   details.more summary {
@@ -512,9 +522,14 @@
 
     <!-- 再往前一点 -->
     <details class="card more">
-      <summary>再往前一点：分数不只是「小于 1 的几份」<span>（三个小补充）</span></summary>
+      <summary>再往前一点：真分数、假分数、带分数<span>（都是同一个东西的名字）</span></summary>
       <div class="more-body">
-        <div class="stepbox"><span class="stepnum">1</span><div><b>分数也会长大。</b> 分子比分母大时，分数大于 1：5/4 = 1 又 1/4 = 1.25；14/4 = 3 又 1/2。带分数读作「整数 + 分数」，比如 3 又 2/4 就是 3 + 2/4。</div></div>
+        <div class="terms">
+          <div class="term"><b>真分数</b><span>分子 &lt; 分母</span><em>3/4 · 值小于 1</em></div>
+          <div class="term"><b>假分数</b><span>分子 ≥ 分母</span><em>5/4、4/4 · 值大于或等于 1</em></div>
+          <div class="term"><b>带分数</b><span>整数 + 真分数</span><em>1 又 1/4 · 和 5/4 一样大</em></div>
+        </div>
+        <div class="stepbox"><span class="stepnum">1</span><div><b>同一个数，换副面孔。</b> 5/4 是假分数：5 ÷ 4 = 1 余 1，所以 5/4 = 1 又 1/4（带分数）= 1.25。反过来，2 又 3/4 = (2 × 4 + 3)/4 = 11/4。带分数读作「整数 + 分数」，比如 3 又 2/4 就是 3 + 2/4。</div></div>
         <div class="stepbox"><span class="stepnum">2</span><div><b>分数可以写成小数。</b> 用分子除以分母就行：3/4 = 3 ÷ 4 = 0.75；1/3 = 1 ÷ 3 = 0.333…（除不尽时，小数会一直循环）。</div></div>
         <div class="stepbox"><span class="stepnum">3</span><div><b>分数还和「比」相通。</b> 3 : 4 可以写成 3/4；不过「比」说的是两个量的关系，分数在这里是一个数。</div></div>
         <p class="small">先把最要紧的记住：分数 = 平均分 + 除法。剩下的，以后做题会慢慢熟。</p>
