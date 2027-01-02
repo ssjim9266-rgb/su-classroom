@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>分数，其实就是除法的另一种写法 · 溯的小课堂</title>
+<title>分数，其实就是把整体平均分 · 溯的小课堂</title>
 <style>
+
   :root {
     --bg: #070c16;
     --text: #e9eff8;
@@ -335,6 +336,7 @@
     html { scroll-behavior: auto; }
     .bar .slice, .numline .dot, .preset, .opt { transition: none; }
   }
+
 </style>
 </head>
 <body>
@@ -346,15 +348,15 @@
   </nav>
 
   <header class="hero">
-    <div class="kicker"><i></i>溯的小课堂 · 第二课</div>
-    <h1>分数，其实就是<br><em>除法的另一种写法</em></h1>
-    <p class="lede">上次分糖，除不尽就剩下了。这次把剩下的也分完——分数就出现了。</p>
+    <div class="kicker"><i></i>溯的小课堂 · 数学 · 第二课</div>
+    <h1>分数，其实就是<br><em>把整体平均分</em></h1>
+    <p class="lede">一根糖条平均切开，取其中几份——分数就出现了。分母是切成几份，分子是取了几份。</p>
     <div class="hero-row" aria-hidden="true">
-      <span class="hero-chip"><b>3</b> 颗糖</span>
-      <span class="hero-arrow">÷</span>
-      <span class="hero-chip"><b>4</b> 个盘子</span>
+      <span class="hero-chip">切成 <b>4</b> 份</span>
       <span class="hero-arrow">→</span>
-      <span class="hero-chip">每盘 <b>3/4</b> 颗</span>
+      <span class="hero-chip">取 <b>3</b> 份</span>
+      <span class="hero-arrow">→</span>
+      <span class="hero-chip"><b>3/4</b> 根糖条</span>
     </div>
   </header>
 
@@ -362,11 +364,11 @@
     <summary>开工前看看：这一课默认你会这些 <span>（忘了就点开）</span></summary>
     <div class="prereq-body">
       <ul>
-        <li><b>整颗分 + 余数</b>：<code>14 ÷ 4 = 3 …… 余 2</code> 是“每盘先拿 3 颗整的，剩下 2 颗”。不会就<a href="division.html">先看第一课</a>。</li>
         <li><b>“平均分”</b>：每一份一样大。</li>
-        <li><b>乘法</b>：<code>3 × 4 = 12</code> 就是 3 个 4 相加。</li>
+        <li><b>先数「分成几份」，再数「取了几份」</b>：分母在前，分子在后。</li>
+        <li><b>乘法</b>：<code>3 × 4 = 12</code> 就是 3 个 4 相加（下一节会比到它）。</li>
       </ul>
-      <p class="tiny">这一课不会用到很复杂的计算；分数本身会从头讲。</p>
+      <p class="tiny">这一课从头讲分数，不需要先会分数的计算。</p>
     </div>
   </details>
 
@@ -421,93 +423,9 @@
       <p class="small">上面那个数是<strong>分子</strong>（取了几份），下面那个数是<strong>分母</strong>（平均切成几份）。中间的横线叫分数线。</p>
     </section>
 
-    <!-- 02 余数变分数 -->
-    <section class="card" id="share" aria-labelledby="share-title">
-      <div class="section-head"><span class="step">02</span><h2 id="share-title">整颗分不完，就把糖切开</h2></div>
-      <p>比如 2 颗糖分给 5 个盘子，每盘连一整颗都分不到。别急——<strong>糖可以切开。</strong> 拖滑杆，或者点下面的例子。</p>
-
-      <details class="prereq inline">
-        <summary>这里要用到：整颗分和余数 <span>（忘了就点开）</span></summary>
-        <div class="prereq-body">
-          先整颗整颗地分：每盘拿整颗，拿到不够每盘再拿一颗就停，停下来的那些就是余数。比如 <code>14 ÷ 4 = 3 …… 余 2</code>：每盘 3 颗整的，还剩 2 颗。忘了的话，第一课的<a href="division.html">分糖机</a>可以再分一遍。
-        </div>
-      </details>
-
-      <div class="setup">
-        <label class="slider" for="totalRange">
-          <span>糖果</span>
-          <input id="totalRange" type="range" min="1" max="16" step="1" value="3" aria-label="糖果数量">
-          <output id="totalOut" for="totalRange">3</output>
-          <span>颗</span>
-        </label>
-        <label class="slider" for="platesRange">
-          <span>盘子</span>
-          <input id="platesRange" type="range" min="2" max="6" step="1" value="4" aria-label="盘子数量">
-          <output id="platesOut" for="platesRange">4</output>
-          <span>个</span>
-        </label>
-        <div class="presets" aria-label="例子">
-          <button type="button" class="preset" data-total="3" data-plates="4">3 ÷ 4</button>
-          <button type="button" class="preset" data-total="14" data-plates="4">14 ÷ 4</button>
-          <button type="button" class="preset" data-total="12" data-plates="3">12 ÷ 3</button>
-          <button type="button" class="preset" data-total="5" data-plates="2">5 ÷ 2</button>
-        </div>
-      </div>
-
-      <div class="scene">
-        <div class="step-mini">
-          <div class="mini-head"><span class="mini-num">1</span> 先整颗分</div>
-          <div class="whole-line" id="wholeLine" aria-live="polite"></div>
-          <div class="mini-note" id="wholeNote"></div>
-        </div>
-        <div class="step-mini" id="cutStep">
-          <div class="mini-head"><span class="mini-num">2</span> 剩下的糖切开</div>
-          <div class="area-label" id="cutLabel"></div>
-          <div class="cut-rows" id="cutRows" aria-hidden="true"></div>
-          <div class="mini-note" id="cutNote"></div>
-        </div>
-      </div>
-
-      <div class="result">
-        <div class="equation" id="eqFrac"></div>
-        <div class="equation small-eq" id="eqDiv"></div>
-        <div class="callout" id="fracNote"></div>
-        <p class="small">看出来了吗？<strong>分子 = 被除数，分母 = 除数，分数线 = 除号。</strong></p>
-      </div>
-    </section>
-
-    <!-- 03 分数线 = 除号 -->
-    <section class="card" id="bridge" aria-labelledby="bridge-title">
-      <div class="section-head"><span class="step">03</span><h2 id="bridge-title">分数线和除号，是同一个东西</h2></div>
-      <p>把分数线看成「÷」，分数就变成了一道除法题。上面是被除数，下面是除数。</p>
-
-      <div class="bridge">
-        <div class="guide">
-          <div class="guide-top">上面的数 = 分子 = 被除数</div>
-          <div class="guide-frac"><span>3</span><span class="guide-line"></span><span>4</span></div>
-          <div class="guide-bottom">下面的数 = 分母 = 除数</div>
-          <div class="guide-caption">中间的横线 = 分数线 = 除号</div>
-        </div>
-        <div class="bridge-examples">
-          <div class="ex"><span class="ex-frac"><span>3</span><span>4</span></span><span class="ex-eq">= 3 ÷ 4 = 0.75</span></div>
-          <div class="ex"><span class="ex-frac"><span>1</span><span>2</span></span><span class="ex-eq">= 1 ÷ 2 = 0.5</span></div>
-          <div class="ex"><span class="ex-frac"><span>12</span><span>3</span></span><span class="ex-eq">= 12 ÷ 3 = 4</span></div>
-          <div class="ex"><span class="ex-frac"><span>5</span><span>4</span></span><span class="ex-eq">= 5 ÷ 4 = 1.25</span></div>
-          <p class="small ex-note">所以记住一句：<strong>分数就是除法；除法也能写成分数。</strong>（分母不能是 0，就像除数不能是 0。）</p>
-        </div>
-      </div>
-
-      <div class="aside">
-        <b>再换一种读法：a ÷ b =「a 是 b 的多少倍？」</b><br>
-        20 ÷ 4 = 5，因为 4 × 5 = 20 —— 20 是 4 的 5 倍。分数也一样：3/4 = 3 ÷ 4，说的是「3 是 4 的 3/4」（也就是 0.75 倍）。
-        分子 ≥ 分母时，这个倍数是 1 或更大（假分数）；分子 &lt; 分母时不到 1（真分数）。
-        说到底，这就是把乘法倒过来问：「b 乘几等于 a？」——缺的那个因数，就是分数 a/b 的值。
-      </div>
-    </section>
-
-    <!-- 04 同一个数，不同切法 -->
+    <!-- 02 同一个数，不同切法 -->
     <section class="card" id="same" aria-labelledby="same-title">
-      <div class="section-head"><span class="step">04</span><h2 id="same-title">同一个数，不同的切法</h2></div>
+      <div class="section-head"><span class="step">02</span><h2 id="same-title">同一个数，不同的切法</h2></div>
       <p>把糖条切得更细，取的份数也跟着变多——<strong>量没有变。</strong> 下面三条一样长，涂色的部分也一样多。</p>
 
       <div class="eqbars">
@@ -519,21 +437,21 @@
       <p class="small">切细一倍，分子和分母同时 ×2；合起来，同时 ÷2——分数值不变。比如 <code>3/4 = 6/8 = 9/12</code>；<code>2/4</code> 也可以写成更简单的 <code>1/2</code>。用除法看也一样：2 ÷ 4 = 0.5，1 ÷ 2 = 0.5。</p>
     </section>
 
-    <!-- 05 三句话 -->
+    <!-- 03 三句话 -->
     <section class="card" id="rules" aria-labelledby="rules-title">
-      <div class="section-head"><span class="step">05</span><h2 id="rules-title">三句话，把分数揣兜里</h2></div>
+      <div class="section-head"><span class="step">03</span><h2 id="rules-title">三句话，把分数揣兜里</h2></div>
       <div class="three">
         <div class="rule">
           <span class="rnum">1</span><b>分数是平均分。</b>
-          <p>分母 = 平均切成几份，分子 = 取了几份。例如 3/4：切成 4 份，取 3 份。</p>
+          <p>分母 = 平均分成几份，分子 = 取了几份。例如 3/4：切成 4 份，取 3 份。</p>
         </div>
         <div class="rule">
-          <span class="rnum">2</span><b>分数就是除法。</b>
-          <p>分子 ÷ 分母 = 分数的值。3/4 = 3 ÷ 4；分数线就是除号。</p>
+          <span class="rnum">2</span><b>分数是一个数。</b>
+          <p>m/n = m ÷ n（分数线就是除号）。它也能写成小数：3/4 = 3 ÷ 4 = 0.75。</p>
         </div>
         <div class="rule">
-          <span class="rnum">3</span><b>除不尽时，分数写准确。</b>
-          <p>余数做分子、除数做分母：14 ÷ 4 = 3 又 2/4 = 3 1/2。分数不一定小于 1。</p>
+          <span class="rnum">3</span><b>同一个数，不同切法。</b>
+          <p>1/2 = 2/4 = 4/8：分子分母同时乘（或除以）同一个不为 0 的数，值不变。</p>
         </div>
       </div>
       <div class="edge">
@@ -541,56 +459,40 @@
       </div>
     </section>
 
-    <!-- 06 小测验 -->
+    <!-- 04 小测验 -->
     <section class="card" id="quiz" aria-labelledby="quiz-title">
-      <div class="section-head"><span class="step">06</span><h2 id="quiz-title">轮到你：三道小题</h2></div>
+      <div class="section-head"><span class="step">04</span><h2 id="quiz-title">轮到你：三道小题</h2></div>
       <p class="small">点你觉得对的答案；点错了可以再选。答对以后，还能点别的选项，看看它们为什么不对。</p>
       <div class="quiz">
-        <div class="q" data-good="对，3 ÷ 4 = 3/4：被除数 3 做分子，除数 4 做分母。" data-bad="再想想：被除数做分子，除数做分母。">
-          <p class="qtext"><span>1</span>把 3 ÷ 4 写成分数，是下面哪个？</p>
+        <div class="q" data-good="对：平均分成 5 份，取 2 份 → 2/5。" data-bad="再想想：分子是取了几份，分母是平均分成几份。">
+          <p class="qtext"><span>1</span>把一根糖条平均分成 5 份，取了 2 份，是几分之几？</p>
           <div class="opts">
-            <button type="button" class="opt" data-why="不对：被除数 3 做分子，除数 4 做分母——4/3 是倒过来了（它是 3/4 的倒数）。">4/3</button>
-            <button type="button" class="opt" data-ok="1">3/4</button>
-            <button type="button" class="opt" data-why="不对：分数就是除法，分数线是除号：3 ÷ 4 写成 3/4；3 × 4 = 12 是乘法。">3 × 4</button>
+            <button type="button" class="opt" data-ok="1">2/5</button>
+            <button type="button" class="opt" data-why="不对：分子是取了几份（2），分母是平均分成几份（5）——2/5。5/2 是倒过来了。">5/2</button>
+            <button type="button" class="opt" data-why="不对：3/5 是剩下没取的 3 份；取的是 2 份，所以是 2/5。">3/5</button>
           </div>
           <div class="feedback" aria-live="polite"></div>
         </div>
-        <div class="q" data-good="对：余数 2 做分子，除数 4 做分母——3 又 2/4 = 3 又 1/2。" data-bad="再想想：14 ÷ 4 = 3 余 2；余数做分子，除数做分母。">
-          <p class="qtext"><span>2</span>14 ÷ 4 = 3 余 2，写成分数是？</p>
+        <div class="q" data-good="对：分子分母同时乘 2：3/4 = 6/8。" data-bad="再想想：要让值不变，分子和分母要同时乘（或除以）同一个不为 0 的数。">
+          <p class="qtext"><span>2</span>3/4 和下面哪个一样大？</p>
           <div class="opts">
-            <button type="button" class="opt" data-ok="1">3 又 2/4</button>
-            <button type="button" class="opt" data-why="不对：余数 2 做分子，除数 4 做分母；而且 4/2 = 2，那就变成 3 又 2 = 5 了。">3 又 4/2</button>
-            <button type="button" class="opt" data-why="不对：整颗分到的是 3 颗，余下 2 颗再切成 4 份——整数部分是 3，分数部分是 2/4。">2 又 3/4</button>
+            <button type="button" class="opt" data-why="不对：分母乘了 2，分子也要乘 2：3/4 = 6/8；3/8 只是把分母变大，值变小了。">3/8</button>
+            <button type="button" class="opt" data-ok="1">6/8</button>
+            <button type="button" class="opt" data-why="不对：4/3 是倒过来了（3/4 的倒数）；要一样大，得把分子分母同乘一个不为 0 的数。">4/3</button>
           </div>
           <div class="feedback" aria-live="polite"></div>
         </div>
-        <div class="q" data-good="对：4/4 = 4 ÷ 4 = 1；4/1 才等于 4。" data-bad="再想想：4/4 就是 4 ÷ 4。">
-          <p class="qtext"><span>3</span>下面哪个分数等于 1？</p>
+        <div class="q" data-good="对：分子分母同时乘 2（1/2 = 2/4），切法不同，量没变。" data-bad="再想想：切得更细、份数更多，每一份却更小——比较一下图上的长度。">
+          <p class="qtext"><span>3</span>1/2 和 2/4，哪个大？</p>
           <div class="opts">
-            <button type="button" class="opt" data-why="不对：1/4 = 1 ÷ 4 = 0.25，是四分之一；4/4 才等于 1。">1/4</button>
-            <button type="button" class="opt" data-ok="1">4/4</button>
-            <button type="button" class="opt" data-why="不对：4/1 = 4 ÷ 1 = 4，是整数 4；4/4 = 4 ÷ 4 才等于 1。">4/1</button>
+            <button type="button" class="opt" data-why="不对：2/4 只是切得更细、取的份数更多，量没变——2 ÷ 4 = 0.5，1 ÷ 2 = 0.5。">1/2 大</button>
+            <button type="button" class="opt" data-why="不对：分母大不等于分数大——2/4 和 1/2 是同一个点，正好一半。">2/4 大</button>
+            <button type="button" class="opt" data-ok="1">一样大</button>
           </div>
           <div class="feedback" aria-live="polite"></div>
         </div>
       </div>
     </section>
-
-    <!-- 再往前一点 -->
-    <details class="card more">
-      <summary>再往前一点：真分数、假分数、带分数<span>（都是同一个东西的名字）</span></summary>
-      <div class="more-body">
-        <div class="terms">
-          <div class="term"><b>真分数</b><span>分子 &lt; 分母</span><em>3/4 · 值小于 1</em></div>
-          <div class="term"><b>假分数</b><span>分子 ≥ 分母</span><em>5/4、4/4 · 值大于或等于 1</em></div>
-          <div class="term"><b>带分数</b><span>整数 + 真分数</span><em>1 又 1/4 · 和 5/4 一样大</em></div>
-        </div>
-        <div class="stepbox"><span class="stepnum">1</span><div><b>同一个数，换副面孔。</b> 5/4 是假分数：5 ÷ 4 = 1 余 1，所以 5/4 = 1 又 1/4（带分数）= 1.25。反过来，2 又 3/4 = (2 × 4 + 3)/4 = 11/4。带分数读作「整数 + 分数」，比如 3 又 2/4 就是 3 + 2/4。</div></div>
-        <div class="stepbox"><span class="stepnum">2</span><div><b>分数可以写成小数。</b> 用分子除以分母就行：3/4 = 3 ÷ 4 = 0.75；1/3 = 1 ÷ 3 = 0.333…（除不尽时，小数会一直循环）。</div></div>
-        <div class="stepbox"><span class="stepnum">3</span><div><b>分数还和「比」相通。</b> 3 : 4 可以写成 3/4；不过「比」说的是两个量的关系，分数在这里是一个数。</div></div>
-        <p class="small">先把最要紧的记住：分数 = 平均分 + 除法。剩下的，以后做题会慢慢熟。</p>
-      </div>
-    </details>
 
   </main>
 
@@ -599,7 +501,7 @@
     <p style="margin:0 0 6px"><a href="unit-one.html">下一课：单位「1」，到底是谁？ →</a></p>
     <p style="margin:0 0 6px"><a href="boards.html">另外一节：同一块电路，四种板子（电子篇）→</a></p>
     <p style="margin:0 0 6px"><a href="index.html">⌂ 回小课堂目录</a></p>
-    <b>溯的小课堂</b> · 第二课 · 2027-01-01 · 一个不联网也能玩的分数入门页
+    <b>溯的小课堂</b> · 数学 · 第二课 · 2027-01-01 · 一个不联网也能玩的分数入门页
   </footer>
 </div>
 
@@ -615,9 +517,6 @@
     var s = '';
     for (var i = 0; i < n; i++) s += '<span class="slice' + (i < m ? ' on' : '') + '"></span>';
     return s;
-  }
-  function ifrac(a, b) {
-    return '<span class="ifrac"><span>' + a + '</span><span>' + b + '</span></span>';
   }
   function isTerminating(n) {
     var x = n;
@@ -674,108 +573,14 @@
   denRange.addEventListener('input', renderSlice);
   numRange.addEventListener('input', renderSlice);
 
-  /* ── 02 分糖：整颗分完，余下的切开 ───────── */
-  var totalRange = $('totalRange'), platesRange = $('platesRange');
-  var totalOut = $('totalOut'), platesOut = $('platesOut');
-  var wholeLine = $('wholeLine'), wholeNote = $('wholeNote');
-  var cutStep = $('cutStep'), cutLabel = $('cutLabel'), cutRows = $('cutRows'), cutNote = $('cutNote');
-  var eqFrac = $('eqFrac'), eqDiv = $('eqDiv'), fracNote = $('fracNote');
-
-  function renderShare() {
-    var N = Math.max(1, Math.min(16, Number(totalRange.value) || 1));
-    var K = Math.max(2, Math.min(6, Number(platesRange.value) || 2));
-    totalRange.value = String(N);
-    platesRange.value = String(K);
-    totalOut.textContent = String(N);
-    platesOut.textContent = String(K);
-
-    var Q = Math.floor(N / K), R = N % K;
-    var gR = R > 0 ? gcd(R, K) : 1;
-
-    function candies(count) {
-      var s = '';
-      for (var i = 0; i < count; i++) s += '<span class="candy k' + (i % 4) + '"></span>';
-      return s;
-    }
-
-    /* 第 1 步：整颗分 */
-    var w = '';
-    if (Q > 0) {
-      w += '<span class="whole-label">每个盘子拿走</span><span class="whole-candies">' + candies(Q) + '</span><span class="whole-label">= ' + Q + ' 颗整的</span>';
-    } else {
-      w += '<span class="whole-label">每个盘子连一整颗都分不到（0 颗整的）</span>';
-    }
-    if (R > 0) {
-      w += '<span class="plus">·</span><span class="whole-label">还剩</span><span class="whole-candies">' + candies(R) + '</span><span class="whole-label">' + R + ' 颗整的没分</span>';
-    }
-    wholeLine.innerHTML = w;
-    wholeNote.textContent = R === 0
-      ? ('整颗就分完了：每盘正好 ' + Q + ' 颗。')
-      : (Q === 0
-        ? ('整颗整颗地发，一轮都发不满，所以 0 颗整的、剩 ' + R + ' 颗。这 ' + R + ' 颗下一步切开分。')
-        : ('先给每个盘子发 ' + Q + ' 颗整的，剩下的 ' + R + ' 颗不够每盘再发一颗了。下一步把剩下的切开。'));
-
-    /* 第 2 步：把剩下的糖切开 */
-    if (R === 0) {
-      cutStep.hidden = true;
-      cutLabel.textContent = '';
-      cutRows.innerHTML = '';
-      cutNote.textContent = '';
-    } else {
-      cutStep.hidden = false;
-      cutLabel.textContent = '余下的 ' + R + ' 颗，每颗都平均切成 ' + K + ' 份；每个盘子从每颗里拿 1 份（亮的那一格）：';
-      var rows = '';
-      for (var r = 0; r < R; r++) {
-        var bar = '';
-        for (var s = 0; s < K; s++) bar += '<span class="slice' + (s === 0 ? ' on' : '') + '"></span>';
-        rows += '<div class="cut-row"><span class="cut-k">第 ' + (r + 1) + ' 颗</span><span class="bar small">' + bar + '</span></div>';
-      }
-      cutRows.innerHTML = rows;
-      cutNote.textContent = '每个盘子从每颗里拿 1 份，一共 ' + R + ' 个 1/' + K + ' = ' + R + '/' + K + ' 颗。'
-        + (gR > 1 ? '（' + R + '/' + K + ' 和 ' + (R / gR) + '/' + (K / gR) + ' 一样多。）' : '');
-    }
-
-    /* 算式 */
-    var eq = ifrac(N, K);
-    if (R === 0) {
-      eq += ' = ' + Q;
-    } else if (Q === 0) {
-      if (gR > 1) eq += ' = ' + ifrac(R / gR, K / gR);
-    } else {
-      eq += ' = ' + Q + ' 又 ' + ifrac(R, K);
-      if (gR > 1) eq += ' = ' + Q + ' 又 ' + ifrac(R / gR, K / gR);
-    }
-    eqFrac.innerHTML = eq;
-    eqDiv.textContent = (R === 0 ? '正好分完：' : '只分整颗：') + N + ' ÷ ' + K + ' = ' + Q + (R > 0 ? ' …… 余 ' + R : '');
-
-    if (R === 0) {
-      fracNote.innerHTML = '正好分完：每盘 ' + Q + ' 颗。分数 ' + ifrac(N, K) + ' 的值就是 ' + Q + '。';
-    } else if (Q === 0) {
-      fracNote.innerHTML = '每盘 0 颗整的 + ' + ifrac(R, K) + ' 颗（切开后拿到的）= ' + ifrac(N, K) + ' 颗。所以 ' + N + ' ÷ ' + K + ' 的准确答案就是 ' + ifrac(N, K) + '。';
-    } else {
-      fracNote.innerHTML = '每盘 ' + Q + ' 颗整的 + ' + ifrac(R, K) + ' 颗（切开后拿到的）= ' + Q + ' 又 ' + ifrac(R, K) + ' 颗。所以 ' + N + ' ÷ ' + K + ' = ' + ifrac(N, K) + ' = ' + Q + ' 又 ' + ifrac(R, K) + (gR > 1 ? ' = ' + Q + ' 又 ' + ifrac(R / gR, K / gR) : '') + '。';
-    }
-  }
-  totalRange.addEventListener('input', renderShare);
-  platesRange.addEventListener('input', renderShare);
-
-  var presets = document.querySelectorAll('.preset');
-  Array.prototype.forEach.call(presets, function (b) {
-    b.addEventListener('click', function () {
-      totalRange.value = b.getAttribute('data-total');
-      platesRange.value = b.getAttribute('data-plates');
-      renderShare();
-    });
-  });
-
-  /* ── 04 等价分数条 ───────────────────────── */
+  /* ── 02 等价分数条 ───────────────────────── */
   var eqBars = document.querySelectorAll('.eqbar');
   Array.prototype.forEach.call(eqBars, function (b) {
     var n = Number(b.getAttribute('data-den')), m = Number(b.getAttribute('data-num'));
     b.innerHTML = slicesHtml(n, m);
   });
 
-  /* ── 06 小测验 ────────────────────────────── */
+  /* ── 04 小测验 ────────────────────────────── */
   var qs = document.querySelectorAll('.q');
   Array.prototype.forEach.call(qs, function (q) {
     var fb = q.querySelector('.feedback');
@@ -812,9 +617,6 @@
   numRange.max = '4';
   numRange.value = '3';
   renderSlice();
-  totalRange.value = '3';
-  platesRange.value = '4';
-  renderShare();
 })();
 </script>
 </body>

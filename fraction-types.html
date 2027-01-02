@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>真分数、假分数、带分数 · 溯的小课堂</title>
+<style>
+
+  :root {
+    --bg: #070c16;
+    --text: #e9eff8;
+    --muted: #92a3ba;
+    --amber: #f5b45f;
+    --amber-light: #ffdba6;
+    --teal: #73d6c3;
+    --rose: #ee9d9d;
+    --line: rgba(142, 170, 216, .17);
+    --line-soft: rgba(142, 170, 216, .10);
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    color: var(--text);
+    font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.8;
+    -webkit-font-smoothing: antialiased;
+    background:
+      radial-gradient(1000px 680px at 8% -10%, rgba(245, 180, 95, .16), transparent 62%),
+      radial-gradient(820px 580px at 98% 6%, rgba(115, 214, 195, .11), transparent 58%),
+      radial-gradient(900px 700px at 55% 110%, rgba(150, 130, 255, .12), transparent 62%),
+      var(--bg);
+    background-attachment: fixed;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 22px 70px; }
+
+  .topnav { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 26px 2px 0; font-size: 12.5px; color: var(--muted); flex-wrap: wrap; }
+  .topnav a { color: var(--amber-light); text-decoration: none; border-bottom: 1px dashed rgba(245, 180, 95, .35); padding-bottom: 2px; }
+  .topnav a:hover { color: #fff; }
+  .navlinks { display: inline-flex; gap: 8px 16px; flex-wrap: wrap; }
+
+  .hero { padding: 40px 2px 26px; }
+  .kicker {
+    display: inline-flex; align-items: center; gap: 9px;
+    color: var(--amber-light); font-size: 12.5px; letter-spacing: .08em;
+    border: 1px solid rgba(245, 180, 95, .26); background: rgba(245, 180, 95, .07);
+    padding: 6px 13px; border-radius: 999px;
+  }
+  .kicker i { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); display: inline-block; }
+  h1 { font-size: clamp(34px, 6.2vw, 58px); line-height: 1.2; letter-spacing: -.03em; font-weight: 800; margin: 20px 0 16px; }
+  h1 em { font-style: normal; color: var(--amber); }
+  .lede { font-size: 18px; color: #bdcbe0; max-width: 650px; margin: 0; }
+  .hero-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 26px; }
+  .hero-chip { padding: 7px 14px; border-radius: 12px; font-size: 14px; color: #dce8f7; background: rgba(255, 255, 255, .045); border: 1px solid var(--line-soft); }
+  .hero-chip b { color: var(--amber-light); font-weight: 700; }
+  .hero-arrow { color: #5e708a; font-size: 15px; }
+
+  .card {
+    margin: 24px 0; padding: 30px 30px 28px; border-radius: calc(var(--radius) + 6px);
+    background: linear-gradient(180deg, rgba(18, 29, 48, .93), rgba(11, 19, 33, .94));
+    border: 1px solid var(--line);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .035);
+  }
+  .section-head { display: flex; align-items: center; gap: 13px; margin-bottom: 8px; }
+  .step {
+    flex: none; font: 600 11.5px/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+    color: var(--amber-light); letter-spacing: .08em;
+    border: 1px solid rgba(245, 180, 95, .3); background: rgba(245, 180, 95, .09);
+    padding: 8px 10px; border-radius: 999px;
+  }
+  h2 { font-size: clamp(22px, 3.2vw, 29px); line-height: 1.35; margin: 0; font-weight: 700; letter-spacing: -.01em; }
+  h3 { font-size: 16px; line-height: 1.65; margin: 8px 0 0; font-weight: 600; color: #dbe7f6; }
+  .card > p { margin: 12px 0 0; color: #c1cfe2; }
+  .card > p.small, .small { font-size: 13.5px; color: var(--muted); line-height: 1.75; }
+  strong { color: #fff; font-weight: 700; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .9em;
+    color: var(--amber-light); background: rgba(245, 180, 95, .09);
+    padding: 1px 6px; border-radius: 6px;
+  }
+
+  .setup { display: flex; flex-wrap: wrap; gap: 14px 26px; align-items: center; margin: 20px 0 0; }
+  .slider { display: flex; align-items: center; gap: 9px; font-size: 14px; color: #c5d2e5; white-space: nowrap; }
+  .slider input[type="range"] { width: 140px; accent-color: var(--amber); cursor: pointer; }
+  .slider output { font: 700 15px ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--amber-light); min-width: 22px; text-align: right; }
+  .presets { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .preset {
+    appearance: none; cursor: pointer; font-family: inherit; font-size: 12.5px; font-weight: 600;
+    color: #dbe7f6; background: rgba(255, 255, 255, .045); border: 1px solid rgba(142, 170, 216, .2);
+    padding: 6px 12px; border-radius: 999px; transition: background .15s ease, border-color .15s ease;
+  }
+  .preset:hover { background: rgba(255, 255, 255, .085); border-color: rgba(245, 180, 95, .35); }
+
+  .scene {
+    margin-top: 18px; padding: 18px; border-radius: 18px;
+    background: rgba(3, 7, 14, .56); border: 1px solid var(--line-soft);
+    display: grid; gap: 16px;
+  }
+  .area-label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+  .count-badge {
+    font: 700 12px ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--amber-light);
+    background: rgba(245, 180, 95, .11); border: 1px solid rgba(245, 180, 95, .2);
+    padding: 1px 8px; border-radius: 999px;
+  }
+
+  /* 切片条 */
+  .bar { display: flex; gap: 4px; width: 100%; height: 46px; }
+  .bar .slice {
+    flex: 1 1 0; min-width: 0; border-radius: 7px;
+    background: rgba(255, 255, 255, .045); border: 1px solid rgba(142, 170, 216, .14);
+    transition: background .16s ease;
+  }
+  .bar .slice.on {
+    background: linear-gradient(180deg, #f9ca80, #eaa94a);
+    border-color: rgba(255, 220, 160, .4);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 2px 8px rgba(234, 169, 74, .18);
+  }
+  .bar.slim { height: 24px; gap: 2px; }
+  .bar.slim .slice { border-radius: 4px; }
+  .bar.small { height: 20px; gap: 2px; width: 106px; }
+  .bar.small .slice { border-radius: 3px; }
+
+  .readout { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
+  .big-frac {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-width: 96px; padding: 10px 22px; border-radius: 16px;
+    background: rgba(255, 255, 255, .035); border: 1px solid var(--line-soft);
+    font: 800 40px/1 "Noto Sans SC", "Microsoft YaHei", sans-serif; color: #fff;
+    font-variant-numeric: tabular-nums;
+  }
+  .frac-rule { display: block; width: 100%; min-width: 48px; height: 3px; background: var(--amber); border-radius: 2px; margin: 8px 0; }
+  .readout-text { flex: 1 1 240px; }
+  .readout-title { font-size: 14px; color: #c6d4e6; }
+  .readout-value { font-size: 19px; font-weight: 700; color: var(--amber-light); font-variant-numeric: tabular-nums; margin-top: 4px; }
+  .readout-small { font-size: 12.5px; color: var(--muted); margin-top: 3px; min-height: 1.2em; }
+
+  .numline-wrap { margin-top: 0; }
+  .numline { position: relative; height: 40px; margin: 0 10px; }
+  .numline .rail, .numline .fill { position: absolute; top: 19px; height: 2px; border-radius: 2px; }
+  .numline .rail { left: 0; right: 0; background: rgba(142, 170, 216, .22); }
+  .numline .fill { left: 0; background: var(--amber); opacity: .72; }
+  .numline .tick { position: absolute; top: 13px; width: 1px; height: 13px; background: rgba(142, 170, 216, .32); transform: translateX(-50%); }
+  .numline .dot {
+    position: absolute; top: 11px; width: 18px; height: 18px; border-radius: 50%;
+    background: var(--amber); box-shadow: 0 0 0 5px rgba(245, 180, 95, .15), 0 0 16px rgba(245, 180, 95, .55);
+    transform: translateX(-50%); transition: left .15s ease;
+  }
+  .numline-ends { display: flex; justify-content: space-between; margin: 0 4px; font: 12px ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--muted); }
+
+  /* 分糖：余数变分数 */
+  .per-plate { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; min-height: 44px; }
+  .whole-label { font-size: 12.5px; color: var(--muted); }
+  .whole-candies { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .candy {
+    width: 20px; height: 20px; border-radius: 50%; display: inline-block; flex: none;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .38), inset 0 1px 2px rgba(255, 255, 255, .55);
+  }
+  .candy.k0 { background: radial-gradient(circle at 34% 30%, #fff5d4, #ffc267 52%, #c87a26); }
+  .candy.k1 { background: radial-gradient(circle at 34% 30%, #ffe3dc, #f1978d 52%, #b95751); }
+  .candy.k2 { background: radial-gradient(circle at 34% 30%, #ddfff5, #7cdcc6 52%, #309c8a); }
+  .candy.k3 { background: radial-gradient(circle at 34% 30%, #f0eaff, #b7a5ff 52%, #7661c9); }
+  .plus { color: var(--muted); font-size: 18px; }
+  .mini-frac-wrap { display: inline-flex; align-items: center; gap: 8px; }
+  .mini-frac-label { font-size: 12.5px; color: var(--amber-light); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+  .done-tag { font-size: 12.5px; color: var(--teal); }
+  .rem-hint { margin-top: 12px; font-size: 13.5px; color: var(--muted); line-height: 1.75; }
+
+  .step-mini { padding: 14px 16px; border-radius: 14px; background: rgba(255, 255, 255, .022); border: 1px solid var(--line-soft); }
+  .mini-head { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: #dce8f7; margin-bottom: 10px; }
+  .mini-num {
+    display: inline-flex; width: 21px; height: 21px; align-items: center; justify-content: center;
+    border-radius: 50%; background: rgba(245, 180, 95, .12); border: 1px solid rgba(245, 180, 95, .28);
+    color: var(--amber-light); font: 700 11px ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+  .whole-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-height: 30px; font-size: 13.5px; color: #c6d4e6; }
+  .mini-note { margin-top: 8px; font-size: 12.5px; color: var(--muted); line-height: 1.75; }
+  .cut-rows { display: flex; flex-direction: column; gap: 7px; margin-top: 9px; }
+  .cut-row { display: flex; align-items: center; gap: 10px; }
+  .cut-k { flex: none; width: 42px; font: 11.5px ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--muted); }
+  .cut-row .bar.small { flex: 1 1 auto; width: auto; max-width: 360px; height: 22px; }
+
+  .result { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--line-soft); }
+  .equation { font-size: clamp(26px, 4vw, 36px); font-weight: 800; letter-spacing: .01em; line-height: 1.4; color: #fff; font-variant-numeric: tabular-nums; }
+  .equation.small-eq { font-size: clamp(17px, 2.4vw, 21px); font-weight: 700; color: #c5d4e8; margin-top: 4px; letter-spacing: 0; }
+  .ifrac {
+    display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center;
+    line-height: 1.05; margin: 0 3px; font-size: .86em; font-weight: 800;
+  }
+  .ifrac > span:first-child { border-bottom: 2px solid currentColor; padding: 0 4px 2px; }
+  .ifrac > span:last-child { padding-top: 2px; }
+  .callout {
+    margin-top: 14px; padding: 12px 14px; border-radius: 12px; font-size: 14px; line-height: 1.8;
+    color: #d3efe7; background: rgba(115, 214, 195, .075); border: 1px solid rgba(115, 214, 195, .23);
+  }
+
+  /* 分数线 = 除号 */
+  .bridge { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 16px; margin-top: 18px; align-items: stretch; }
+  .guide {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    padding: 18px 16px; border-radius: 16px; background: rgba(3, 7, 14, .46); border: 1px solid var(--line-soft);
+  }
+  .guide-top, .guide-bottom { font-size: 12.5px; color: #c5d4e6; line-height: 1.6; }
+  .guide-frac { display: flex; flex-direction: column; align-items: center; font-size: 54px; font-weight: 800; line-height: 1.08; margin: 10px 0; color: #fff; }
+  .guide-line { display: block; width: 84px; height: 3px; background: var(--amber); border-radius: 2px; margin: 5px 0; }
+  .guide-caption { font-size: 12px; color: var(--amber-light); margin-top: 8px; }
+  .bridge-examples {
+    padding: 16px 18px; border-radius: 16px; background: rgba(3, 7, 14, .46); border: 1px solid var(--line-soft);
+    display: flex; flex-direction: column; justify-content: center; gap: 5px;
+  }
+  .ex { display: flex; align-items: center; gap: 14px; font-size: 15px; color: #dbe7f6; }
+  .ex-frac {
+    display: inline-flex; flex-direction: column; align-items: center; min-width: 38px;
+    font: 800 18px/1.1 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--amber-light);
+  }
+  .ex-frac > span:first-child { border-bottom: 2px solid currentColor; padding: 0 3px 2px; }
+  .ex-frac > span:last-child { padding-top: 2px; }
+  .ex-eq { font: 600 14px ui-monospace, SFMono-Regular, Consolas, monospace; color: #cbd8e8; }
+  .ex-note { margin-top: 8px; }
+  .aside {
+    margin-top: 16px; padding: 13px 15px; border-radius: 12px;
+    background: rgba(245, 180, 95, .055); border: 1px solid rgba(245, 180, 95, .2);
+    font-size: 13.5px; color: #d6e0ee; line-height: 1.9;
+  }
+  .aside b { color: var(--amber-light); }
+
+  /* 等价分数三条 */
+  .eqbars { display: grid; gap: 12px; margin-top: 16px; padding: 16px 18px; border-radius: 16px; background: rgba(3, 7, 14, .46); border: 1px solid var(--line-soft); }
+  .eqrow { display: flex; align-items: center; gap: 14px; }
+  .eqlabel { flex: none; width: 44px; text-align: right; font: 700 14px ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--amber-light); }
+  .eqbar { flex: 1 1 auto; width: auto; }
+
+  /* 三句话 */
+  .three { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 12px; margin-top: 16px; }
+  .rule { padding: 15px 16px 14px; border-radius: 14px; background: rgba(3, 7, 14, .46); border: 1px solid var(--line-soft); }
+  .rnum {
+    display: inline-flex; width: 25px; height: 25px; align-items: center; justify-content: center;
+    border-radius: 50%; border: 1px solid rgba(245, 180, 95, .3); background: rgba(245, 180, 95, .1);
+    color: var(--amber-light); font: 700 12px ui-monospace, SFMono-Regular, Consolas, monospace; margin-right: 8px;
+  }
+  .rule b { font-size: 15.5px; color: #fff; }
+  .rule p { margin: 7px 0 0; font-size: 13.5px; color: #b4c3d8; line-height: 1.8; }
+  .edge { margin-top: 16px; padding: 13px 15px; border-radius: 12px; background: rgba(255, 255, 255, .028); border: 1px solid var(--line-soft); font-size: 13.5px; color: #b6c5d9; line-height: 1.85; }
+  .edge b { color: #dce9f8; }
+
+  /* 小测验 */
+  .quiz { display: grid; gap: 12px; margin-top: 14px; }
+  .q { padding: 14px 16px 12px; border-radius: 14px; background: rgba(3, 7, 14, .46); border: 1px solid var(--line-soft); }
+  .qtext { margin: 0; font-size: 15px; color: #dfe9f6; font-weight: 600; }
+  .qtext > span { display: inline-flex; width: 23px; height: 23px; align-items: center; justify-content: center; margin-right: 8px; border-radius: 50%; background: rgba(115, 214, 195, .1); border: 1px solid rgba(115, 214, 195, .25); color: var(--teal); font: 700 12px ui-monospace, SFMono-Regular, Consolas, monospace; vertical-align: 1px; }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .opt {
+    appearance: none; cursor: pointer; font-family: inherit; font-size: 13.5px; font-weight: 600; line-height: 1;
+    color: #d5e1f1; background: rgba(255, 255, 255, .04); border: 1px solid rgba(142, 170, 216, .2);
+    padding: 9px 14px; border-radius: 10px; transition: background .15s ease, border-color .15s ease;
+  }
+  .opt:hover { background: rgba(255, 255, 255, .08); }
+  .opt.correct { background: rgba(115, 214, 195, .16); border-color: rgba(115, 214, 195, .55); color: #d9fff5; }
+  .opt.wrong { background: rgba(238, 157, 157, .11); border-color: rgba(238, 157, 157, .45); color: #ffd8d8; }
+  .opt.dim { opacity: .55; }
+  .opt.dim:hover { opacity: .85; }
+  .feedback { min-height: 22px; margin-top: 7px; font-size: 13px; line-height: 1.6; color: var(--muted); }
+
+  .terms { display: grid; gap: 8px; margin: 4px 0 12px; }
+  .term {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px;
+    padding: 10px 12px; border-radius: 12px; font-size: 13.5px; line-height: 1.7;
+    background: rgba(245, 180, 95, .045); border: 1px solid rgba(245, 180, 95, .17); color: #cfdbea;
+  }
+  .term b { color: var(--amber-light); font-size: 14px; min-width: 54px; }
+  .term span { color: var(--muted); }
+  .term em { font-style: normal; margin-left: auto; color: #dbe7f6; }
+
+  /* 展开 */
+  details.more { padding: 0; overflow: hidden; }
+  details.more summary {
+    cursor: pointer; list-style: none; padding: 22px 26px; font-size: 17px; font-weight: 700;
+    color: var(--amber-light); user-select: none;
+  }
+  details.more summary::-webkit-details-marker { display: none; }
+  details.more summary::before { content: "+"; display: inline-block; width: 24px; color: var(--amber); font-weight: 500; }
+  details.more[open] summary::before { content: "−"; }
+  details.more summary span { font-weight: 400; font-size: 13px; color: var(--muted); margin-left: 8px; }
+  details.more .more-body { padding: 0 26px 24px; }
+  .stepbox { display: flex; gap: 12px; align-items: flex-start; padding: 11px 13px; margin-top: 9px; border-radius: 12px; background: rgba(255, 255, 255, .03); border: 1px solid var(--line-soft); font-size: 14px; color: #c6d4e6; line-height: 1.8; }
+  .stepnum { flex: none; width: 23px; height: 23px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(245, 180, 95, .1); border: 1px solid rgba(245, 180, 95, .25); color: var(--amber-light); font: 700 12px ui-monospace, SFMono-Regular, Consolas, monospace; margin-top: 2px; }
+
+  details.prereq {
+    margin: 18px 0 0; border-radius: 16px; background: rgba(3, 7, 14, .42);
+    border: 1px solid var(--line-soft);
+  }
+  details.prereq > summary {
+    cursor: pointer; list-style: none; padding: 12px 16px;
+    font-size: 13.5px; font-weight: 600; color: #c9d8ea; user-select: none;
+  }
+  details.prereq > summary::-webkit-details-marker { display: none; }
+  details.prereq > summary::before { content: "＋"; color: var(--amber); margin-right: 8px; font-weight: 500; }
+  details.prereq[open] > summary::before { content: "－"; }
+  details.prereq > summary span { font-weight: 400; color: var(--muted); font-size: 12.5px; }
+  details.prereq .prereq-body { padding: 2px 18px 16px; font-size: 13.5px; color: #b9c8dc; line-height: 1.85; }
+  details.prereq ul { margin: 0; padding-left: 18px; }
+  details.prereq li { margin: 5px 0; }
+  details.prereq li b { color: #e2edf9; }
+  details.prereq .tiny { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+  details.prereq a { color: var(--amber-light); }
+  details.prereq.inline { margin-top: 14px; background: rgba(255, 255, 255, .022); }
+  details.prereq.inline > summary { padding: 10px 14px; font-size: 12.5px; }
+  details.prereq.inline .prereq-body { padding: 2px 14px 12px; font-size: 12.5px; }
+
+  .foot { text-align: center; color: #6e8099; font-size: 12.5px; margin: 38px 0 0; line-height: 1.8; }
+  .foot b { color: #9eb0c9; font-weight: 600; }
+  .foot a { color: var(--amber-light); text-decoration: none; border-bottom: 1px dashed rgba(245, 180, 95, .35); }
+
+  @media (max-width: 640px) {
+    .wrap { padding: 0 14px 50px; }
+    .topnav { padding-top: 18px; }
+    .hero { padding: 28px 4px 16px; }
+    .card { padding: 21px 18px 20px; margin: 16px 0; border-radius: 20px; }
+    .section-head { gap: 10px; align-items: flex-start; }
+    .step { margin-top: 3px; }
+    .scene { padding: 13px; }
+    .slider input[type="range"] { width: 112px; }
+    .bridge { grid-template-columns: 1fr; }
+    .hero-row { gap: 7px; }
+    .hero-chip { font-size: 12.5px; padding: 5px 10px; }
+    details.more summary { padding: 18px 18px; }
+    details.more .more-body { padding: 0 18px 20px; }
+    .bar { gap: 3px; height: 40px; }
+    .big-frac { font-size: 34px; min-width: 86px; }
+    .guide-frac { font-size: 46px; }
+    .eqlabel { width: 38px; }
+    .ex { gap: 10px; flex-wrap: wrap; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .bar .slice, .numline .dot, .preset, .opt { transition: none; }
+  }
+
+</style>
+<style>
+  .type-bars { display: grid; gap: 7px; }
+  .type-bars .bar { width: 100%; height: 26px; }
+  .type-bars .bar .slice { border-radius: 6px; }
+  .type-badge {
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 12px; border-radius: 999px;
+    font-size: 13px; font-weight: 700; color: var(--amber-light);
+    background: rgba(245, 180, 95, .12); border: 1px solid rgba(245, 180, 95, .42);
+  }
+  .type-badge.fake { color: var(--teal); background: rgba(115, 214, 195, .1); border-color: rgba(115, 214, 195, .4); }
+  .preset[aria-pressed="true"] { background: rgba(245, 180, 95, .14); border-color: rgba(245, 180, 95, .5); color: var(--amber-light); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="topnav">
+    <span class="navlinks"><a href="index.html">⌂ 小课堂目录</a><a href="fraction-division.html">← 上一课：分数就是除法</a></span>
+    <span>溯的小课堂 · 数学 · 第五课</span>
+  </nav>
+
+  <header class="hero">
+    <div class="kicker"><i></i>溯的小课堂 · 数学 · 第五课</div>
+    <h1>真分数、假分数、<br><em>带分数</em></h1>
+    <p class="lede">名字有三个，其实都在回答两件事：<strong>够不够 1？</strong> <strong>写成什么样子？</strong> ——带分数不是第三类，它是假分数的另一种写法。</p>
+    <div class="hero-row" aria-hidden="true">
+      <span class="hero-chip">真分数 <b>&lt; 1</b></span>
+      <span class="hero-arrow">·</span>
+      <span class="hero-chip">假分数 <b>≥ 1</b></span>
+      <span class="hero-arrow">·</span>
+      <span class="hero-chip">带分数 = <b>假分数换副面孔</b></span>
+    </div>
+  </header>
+
+  <details class="prereq">
+    <summary>开工前看看：这一课默认你会这些 <span>（忘了就点开）</span></summary>
+    <div class="prereq-body">
+      <ul>
+        <li><b>分数就是除法</b>：a/b = a ÷ b（<a href="fraction-division.html">第四课</a>）。</li>
+        <li><b>除法会出余数</b>：7 ÷ 3 = 2 …… 余 1（<a href="division.html">第一课</a>）。</li>
+        <li><b>带分数怎么读</b>：1 又 1/4 就是 1 + 1/4，读作「一又四分之一」——下面会讲，不会也没关系。</li>
+      </ul>
+      <p class="tiny">这一课只有三个名字和一种换算。</p>
+    </div>
+  </details>
+
+  <main>
+
+    <!-- 01 和 1 比 -->
+    <section class="card" id="value" aria-labelledby="value-title">
+      <div class="section-head"><span class="step">01</span><h2 id="value-title">先看它和 1 比：谁大？</h2></div>
+      <p>拖滑杆改变分子、分母。先别急着背名字——看它<strong>够不够一个整体</strong>。</p>
+
+      <div class="setup">
+        <label class="slider" for="tnRange">
+          <span>分子</span>
+          <input id="tnRange" type="range" min="1" max="12" step="1" value="5" aria-label="分子">
+          <output id="tnOut" for="tnRange">5</output>
+        </label>
+        <label class="slider" for="tdRange">
+          <span>分母</span>
+          <input id="tdRange" type="range" min="2" max="8" step="1" value="4" aria-label="分母">
+          <output id="tdOut" for="tdRange">4</output>
+        </label>
+        <div class="presets" aria-label="例子">
+          <button type="button" class="preset" data-m="3" data-n="4">3/4</button>
+          <button type="button" class="preset" data-m="4" data-n="4">4/4</button>
+          <button type="button" class="preset" data-m="5" data-n="4">5/4</button>
+          <button type="button" class="preset" data-m="7" data-n="3">7/3</button>
+        </div>
+      </div>
+
+      <div class="scene">
+        <div class="area-label"><span>一条 = 1 个整体（单位「1」）</span><span id="typeBadgeWrap"></span></div>
+        <div class="type-bars" id="typeBars" aria-hidden="true"></div>
+        <div class="readout">
+          <div class="big-frac" aria-hidden="true"><span id="tNum">5</span><span class="frac-rule"></span><span id="tDen">4</span></div>
+          <div class="readout-text">
+            <div class="readout-title" id="tTitle"></div>
+            <div class="readout-value" id="tEq"></div>
+            <div class="readout-small" id="tNote"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout" id="tCallout"></div>
+    </section>
+
+    <!-- 02 三个名字 -->
+    <section class="card" id="names" aria-labelledby="names-title">
+      <div class="section-head"><span class="step">02</span><h2 id="names-title">三个名字，别弄混</h2></div>
+      <div class="terms">
+        <div class="term"><b>真分数</b><span>分子 &lt; 分母</span><em>3/4 · 值小于 1</em></div>
+        <div class="term"><b>假分数</b><span>分子 ≥ 分母</span><em>4/4、5/4 · 值大于或等于 1</em></div>
+        <div class="term"><b>带分数</b><span>整数 + 真分数</span><em>1 又 1/4 · 和 5/4 一样大</em></div>
+      </div>
+      <div class="callout"><b>注意边界：</b>假分数是「分子 <strong>≥</strong> 分母」——<code>4/4</code> 也是假分数，不是真分数。<strong>带分数不是并列的第三类</strong>：它只是假分数（值不是整数时）的另一种写法。</div>
+    </section>
+
+    <!-- 03 互化 -->
+    <section class="card" id="convert" aria-labelledby="convert-title">
+      <div class="section-head"><span class="step">03</span><h2 id="convert-title">假分数 ↔ 带分数</h2></div>
+      <p>分数值比 1 大时，可以写成「整数 + 真分数」——这就是带分数。换算全靠除法。</p>
+
+      <div class="stepbox"><span class="stepnum">1</span><div><b>假分数 → 带分数：用分子 ÷ 分母。</b> 商做整数部分，余数做分子，分母不变。例：<code>5/4</code>：5 ÷ 4 = 1 余 1 → <strong>1 又 1/4</strong>。再如 <code>7/3</code>：7 ÷ 3 = 2 余 1 → 2 又 1/3。余数是 0 时直接写整数：<code>8/4 = 2</code>。</div></div>
+      <div class="stepbox"><span class="stepnum">2</span><div><b>带分数 → 假分数：整数 × 分母 + 分子。</b> 例：<code>2 又 3/4</code>：2 × 4 + 3 = 11 做分子，分母还是 4 → <strong>11/4</strong>。验算：11 ÷ 4 = 2 余 3 → 2 又 3/4。</div></div>
+      <div class="edge"><b>也可以写成小数：</b>假分数、带分数化成小数，还是用分子 ÷ 分母：<code>5/4 = 1.25</code>，<code>2 又 3/4 = 2.75</code>。（第四课：<a href="fraction-division.html">分数就是除法</a>）</div>
+    </section>
+
+    <!-- 04 小测验 -->
+    <section class="card" id="quiz" aria-labelledby="quiz-title">
+      <div class="section-head"><span class="step">04</span><h2 id="quiz-title">四道小题：看看记住没有</h2></div>
+      <p class="small">点你觉得对的答案；点错了可以再选。答对以后，还能点别的选项，看看它们为什么不对。</p>
+      <div class="quiz">
+        <div class="q" data-good="对：分子 ≥ 分母就是假分数——4/4 = 1 也算假分数。" data-bad="再想想：真分数要分子小于分母；4/4 的分子和分母一样大。">
+          <p class="qtext"><span>1</span>4/4 是真分数还是假分数？</p>
+          <div class="opts">
+            <button type="button" class="opt" data-why="不对：真分数要分子 &lt; 分母；4/4 的分子 = 分母，等于 1，所以是假分数。">真分数</button>
+            <button type="button" class="opt" data-ok="1">假分数</button>
+            <button type="button" class="opt" data-why="不对：分子 ≥ 分母就是假分数；4/4 属于假分数，只是它的值正好是 1。">既不是真分数也不是假分数</button>
+          </div>
+          <div class="feedback" aria-live="polite"></div>
+        </div>
+        <div class="q" data-good="对：5 ÷ 4 = 1 余 1 → 1 又 1/4。" data-bad="再想想：整数部分是商，余数做分子，分母不变。">
+          <p class="qtext"><span>2</span>5/4 写成带分数是？</p>
+          <div class="opts">
+            <button type="button" class="opt" data-ok="1">1 又 1/4</button>
+            <button type="button" class="opt" data-why="不对：分母还是 4——5 ÷ 4 = 1 余 1，余数 1 做分子，分母不变。">1 又 1/5</button>
+            <button type="button" class="opt" data-why="不对：整数部分是商 1，不是分子 5。">5 又 1/4</button>
+          </div>
+          <div class="feedback" aria-live="polite"></div>
+        </div>
+        <div class="q" data-good="对：2 × 4 + 3 = 11 做分子，分母还是 4 → 11/4。" data-bad="再想想：整数要乘以分母，再加上分子。">
+          <p class="qtext"><span>3</span>2 又 3/4 化成假分数是？</p>
+          <div class="opts">
+            <button type="button" class="opt" data-why="不对：不能把整数 2 和分子 3 直接相加。2 = 8/4，8/4 + 3/4 = 11/4。">5/4</button>
+            <button type="button" class="opt" data-ok="1">11/4</button>
+            <button type="button" class="opt" data-why="不对：8/4 只是整数 2；还少了 3/4——2 × 4 + 3 = 11 做分子，分母还是 4。">8/4</button>
+          </div>
+          <div class="feedback" aria-live="polite"></div>
+        </div>
+        <div class="q" data-good="对：7 ÷ 3 = 2 余 1 → 2 又 1/3。" data-bad="再想想：7 ÷ 3 的商和余数分别是多少？">
+          <p class="qtext"><span>4</span>7/3 写成带分数是？</p>
+          <div class="opts">
+            <button type="button" class="opt" data-why="不对：7 ÷ 3 = 2 余 1——整数部分是商 2，余数 1 做分子。">1 又 1/3</button>
+            <button type="button" class="opt" data-ok="1">2 又 1/3</button>
+            <button type="button" class="opt" data-why="不对：分母还是 3，不是 7；7 ÷ 3 = 2 余 1 → 2 又 1/3。">2 又 1/7</button>
+          </div>
+          <div class="feedback" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    <p style="margin:0 0 6px"><a href="fraction-division.html">← 上一课：分数就是除法</a></p>
+    <p style="margin:0 0 6px"><a href="boards.html">另外一节：同一块电路，四种板子（电子篇）→</a></p>
+    <p style="margin:0 0 6px"><a href="index.html">⌂ 回小课堂目录</a></p>
+    <b>溯的小课堂</b> · 数学 · 第五课 · 2027-01-03 · 一个不联网也能玩的分数页
+  </footer>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  function isTerminating(n) {
+    var x = n;
+    while (x % 2 === 0) x /= 2;
+    while (x % 5 === 0) x /= 5;
+    return x === 1;
+  }
+  function decText(m, n) {
+    if (m === 0) return '0';
+    if (m % n === 0) return String(m / n);
+    if (isTerminating(n)) return (m / n).toFixed(4).replace(/0+$/, '').replace(/\.$/, '');
+    return (m / n).toFixed(3) + '…';
+  }
+  function slices(n, m) {
+    var s = '';
+    for (var i = 0; i < n; i++) s += '<span class="slice' + (i < m ? ' on' : '') + '"></span>';
+    return s;
+  }
+
+  /* ── 01 和 1 比 ───────────────────────────── */
+  var mRange = $('tnRange'), nRange = $('tdRange'), mOut = $('tnOut'), nOut = $('tdOut');
+
+  function renderType() {
+    var n = Math.max(2, Math.min(8, Number(nRange.value) || 2));
+    var m = Math.max(1, Math.min(12, Number(mRange.value) || 1));
+    nRange.value = String(n); mRange.value = String(m);
+    mOut.textContent = String(m); nOut.textContent = String(n);
+    $('tNum').textContent = String(m); $('tDen').textContent = String(n);
+
+    var whole = Math.floor(m / n), rem = m % n;
+    var html = '';
+    for (var w = 0; w < whole; w++) html += '<div class="bar">' + slices(n, n) + '</div>';
+    if (rem > 0 || whole === 0) html += '<div class="bar">' + slices(n, rem) + '</div>';
+    $('typeBars').innerHTML = html;
+
+    var proper = m < n;
+    $('typeBadgeWrap').innerHTML = '<span class="type-badge' + (proper ? '' : ' fake') + '">' + (proper ? '真分数' : '假分数') + '</span>';
+
+    var decMark = (isTerminating(n) || m % n === 0) ? '= ' : '≈ ';
+    var dtext = decText(m, n);
+
+    if (proper) {
+      $('tTitle').textContent = m + '/' + n + '：真分数（分子 < 分母）→ 不到 1';
+      $('tEq').textContent = m + ' ÷ ' + n + ' ' + decMark + ' ' + dtext;
+      $('tNote').textContent = '它还不够一整个。分子 < 分母，值小于 1。';
+      $('tCallout').innerHTML = '<b>真分数：</b>分子比分母小，值小于 1——' + m + '/' + n + ' 就是。';
+    } else if (m === n) {
+      $('tTitle').textContent = m + '/' + n + '：假分数（分子 = 分母）→ 正好等于 1';
+      $('tEq').textContent = m + ' ÷ ' + n + ' = 1';
+      $('tNote').textContent = '正好一整个。分子 = 分母也算假分数（分子 ≥ 分母）；它已经写成整数 1，不用带分数。';
+      $('tCallout').innerHTML = '<b>注意边界：</b>' + m + '/' + n + ' 是<strong>假分数</strong>，不是真分数——真分数要分子 < 分母。';
+    } else if (rem === 0) {
+      $('tTitle').textContent = m + '/' + n + '：假分数（分子 > 分母）→ 大于 1';
+      $('tEq').textContent = m + ' ÷ ' + n + ' = ' + whole;
+      $('tNote').textContent = '正好分完：' + m + '/' + n + ' = ' + whole + '。它是假分数，值是个整数，不用写带分数。';
+      $('tCallout').innerHTML = '<b>假分数：</b>分子 ≥ 分母，值大于或等于 1。' + m + '/' + n + ' = <strong>' + whole + '</strong>（正好是整数）。';
+    } else {
+      var mixed = whole + ' 又 ' + rem + '/' + n;
+      $('tTitle').textContent = m + '/' + n + '：假分数（分子 > 分母）→ 大于 1';
+      $('tEq').textContent = m + ' ÷ ' + n + ' = ' + whole + ' 余 ' + rem + ' → ' + mixed + ' ' + decMark + ' ' + dtext;
+      $('tNote').textContent = '整数部分 = 商 ' + whole + '，余数 ' + rem + ' 做分子，分母还是 ' + n + '。';
+      $('tCallout').innerHTML = '<b>假分数：</b>分子 ≥ 分母，值大于或等于 1。' + m + '/' + n + ' = <strong>' + mixed + '</strong>（带分数）。';
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll('.preset'), function (b) {
+      b.setAttribute('aria-pressed', (Number(b.getAttribute('data-m')) === m && Number(b.getAttribute('data-n')) === n) ? 'true' : 'false');
+    });
+  }
+  mRange.addEventListener('input', renderType);
+  nRange.addEventListener('input', renderType);
+  Array.prototype.forEach.call(document.querySelectorAll('.preset'), function (b) {
+    b.addEventListener('click', function () {
+      mRange.value = b.getAttribute('data-m');
+      nRange.value = b.getAttribute('data-n');
+      renderType();
+    });
+  });
+
+  /* ── 04 小测验 ────────────────────────────── */
+  var qs = document.querySelectorAll('.q');
+  Array.prototype.forEach.call(qs, function (q) {
+    var fb = q.querySelector('.feedback');
+    var opts = q.querySelectorAll('.opt');
+    Array.prototype.forEach.call(opts, function (btn) {
+      btn.addEventListener('click', function () {
+        var answered = q.getAttribute('data-answered') === '1';
+        if (btn.getAttribute('data-ok') === '1') {
+          btn.classList.add('correct');
+          fb.textContent = (q.getAttribute('data-good') || '对！') + '（答对了，也可以点别的选项，看它们为什么不对）';
+          fb.style.color = 'var(--teal)';
+          if (!answered) q.setAttribute('data-answered', '1');
+          Array.prototype.forEach.call(opts, function (other) {
+            if (other !== btn) { other.classList.add('dim'); other.classList.remove('wrong'); }
+          });
+        } else {
+          Array.prototype.forEach.call(opts, function (other) {
+            if (other !== btn) {
+              other.classList.remove('wrong');
+              if (answered && other.getAttribute('data-ok') !== '1') other.classList.add('dim');
+            }
+          });
+          btn.classList.remove('dim');
+          btn.classList.add('wrong');
+          fb.textContent = btn.getAttribute('data-why') || q.getAttribute('data-bad') || '再想想。';
+          fb.style.color = 'var(--rose)';
+        }
+      });
+    });
+  });
+
+  /* 启动 */
+  renderType();
+})();
+</script>
+</body>
+</html>
