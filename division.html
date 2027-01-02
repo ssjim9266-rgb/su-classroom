@@ -309,11 +309,26 @@
   }
   .fig-leftover { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; width: 100%; padding-top: 9px; border-top: 1px dashed var(--line-soft); }
   .fig-eq { width: 100%; text-align: center; font-size: 15px; font-weight: 700; color: var(--amber-light); }
+  /* 把「先摆出 84」和四条思路分成清楚的段落 */
+  .splitfig.overview { margin-top: 14px; margin-bottom: 0; }
+  .idea { margin-top: 24px; padding-top: 20px; border-top: 1px dashed rgba(142, 170, 216, .18); }
+  .idea .stepbox { margin-top: 0; padding: 13px 14px; background: rgba(255, 255, 255, .045); }
+  .idea .splitfig { margin-top: 10px; margin-bottom: 0; }
+  .ideanum {
+    flex: none; display: inline-flex; align-items: center; height: 24px; padding: 0 10px; margin-top: 1px;
+    border-radius: 999px; white-space: nowrap;
+    background: rgba(245, 180, 95, .12); border: 1px solid rgba(245, 180, 95, .32);
+    color: var(--amber-light); font-size: 12px; font-weight: 700; letter-spacing: .04em;
+  }
+  .more-note { margin: 24px 0 0; padding-top: 16px; border-top: 1px dashed rgba(142, 170, 216, .18); }
   @media (max-width: 640px) {
     .splitfig { padding: 11px 11px; gap: 9px; }
     .bowl { flex-basis: 104px; min-width: 100px; padding: 7px 6px 9px; }
     .bundle { min-width: 22px; height: 22px; padding: 0 4px; font-size: 10px; }
     .fig-cap { font-size: 12px; }
+    .idea { margin-top: 20px; padding-top: 16px; }
+    .idea .stepbox { padding: 11px 12px; gap: 10px; }
+    .ideanum { height: 22px; padding: 0 8px; font-size: 11.5px; }
   }
 
   details.prereq {
@@ -558,7 +573,7 @@
         <p class="small">不是题目——这里把「84 ÷ 3」拆成一条能想通的思路，跟着走一遍就行。</p>
         <p class="small">把 84 想成 8 捆（每捆 10 颗）加 4 颗散糖，要平均分给 3 份。</p>
 
-        <div class="splitfig" role="img" aria-label="84 颗糖 = 8 捆，每捆 10 颗，再加 4 颗散糖">
+        <div class="splitfig overview" role="img" aria-label="84 颗糖 = 8 捆，每捆 10 颗，再加 4 颗散糖">
           <div class="splitfig-row">
             <div class="fig-group">
               <div class="fig-items" data-bundles="8"></div>
@@ -573,7 +588,8 @@
           <div class="fig-cap">合起来：8 × 10 + 4 = <b>84 颗</b></div>
         </div>
 
-        <div class="stepbox"><span class="stepnum">1</span><div><b>分整捆。</b> 6 捆分给 3 份，每份 2 捆，也就是 20 颗。还剩 2 捆和 4 颗。</div></div>
+        <div class="idea">
+        <div class="stepbox"><span class="ideanum">思路一</span><div><b>分整捆。</b> 6 捆分给 3 份，每份 2 捆，也就是 20 颗。还剩 2 捆和 4 颗。</div></div>
 
         <div class="splitfig" role="img" aria-label="三份每份拿到 2 捆（20 颗）；剩下 2 捆和 4 颗">
           <div class="bowls">
@@ -588,8 +604,10 @@
             <span class="fig-cap">（不够每份再拿一捆）</span>
           </div>
         </div>
+        </div>
 
-        <div class="stepbox"><span class="stepnum">2</span><div><b>拆开剩下的。</b> 2 捆拆开是 20 颗，加上原来的 4 颗，一共 24 颗。</div></div>
+        <div class="idea">
+        <div class="stepbox"><span class="ideanum">思路二</span><div><b>拆开剩下的。</b> 2 捆拆开是 20 颗，加上原来的 4 颗，一共 24 颗。</div></div>
 
         <div class="splitfig" role="img" aria-label="2 捆拆开是 20 颗，加上 4 颗，一共 24 颗">
           <div class="splitfig-row">
@@ -601,8 +619,10 @@
             </div>
           </div>
         </div>
+        </div>
 
-        <div class="stepbox"><span class="stepnum">3</span><div><b>分散糖。</b> 24 颗分给 3 份：每份 8 颗（因为 3 × 8 = 24）。</div></div>
+        <div class="idea">
+        <div class="stepbox"><span class="ideanum">思路三</span><div><b>分散糖。</b> 24 颗分给 3 份：每份 8 颗（因为 3 × 8 = 24）。</div></div>
 
         <div class="splitfig" role="img" aria-label="24 颗平均分给 3 份，每份 8 颗">
           <div class="bowls">
@@ -611,8 +631,10 @@
             <div class="bowl"><div class="bowl-name">第 3 份</div><div class="fig-items" data-dots="8"></div><div class="fig-cap"><b>8 颗</b></div></div>
           </div>
         </div>
+        </div>
 
-        <div class="stepbox"><span class="stepnum">4</span><div><b>合起来。</b> 每份 20 + 8 = 28 颗。所以 <b>84 ÷ 3 = 28</b>。</div></div>
+        <div class="idea">
+        <div class="stepbox"><span class="ideanum">思路四</span><div><b>合起来。</b> 每份 20 + 8 = 28 颗。所以 <b>84 ÷ 3 = 28</b>。</div></div>
 
         <div class="splitfig" role="img" aria-label="每一份是 2 捆（20 颗）加 8 颗，共 28 颗">
           <div class="bowls">
@@ -625,8 +647,9 @@
           </div>
           <div class="fig-eq">3 份都一样 → 84 ÷ 3 = 28</div>
         </div>
+        </div>
 
-        <p class="small">竖式只是把这几步写得更紧凑；它的道理，还是「一轮一轮分」。等你把分糖玩熟了，再看竖式就不怕了。</p>
+        <p class="small more-note">竖式只是把这几步写得更紧凑；它的道理，还是「一轮一轮分」。等你把分糖玩熟了，再看竖式就不怕了。</p>
       </div>
     </details>
 
