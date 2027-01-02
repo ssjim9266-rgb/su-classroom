@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>基尔霍夫电流、电压定律 · 溯的小课堂</title>
+<style>
+  :root {
+    --bg: #070c16;
+    --text: #e9eff8;
+    --muted: #92a3ba;
+    --amber: #f5b45f;
+    --amber-light: #ffdba6;
+    --teal: #73d6c3;
+    --rose: #ee9d9d;
+    --line: rgba(142, 170, 216, .17);
+    --line-soft: rgba(142, 170, 216, .10);
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    color: var(--text);
+    font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.8;
+    -webkit-font-smoothing: antialiased;
+    background:
+      radial-gradient(1000px 680px at 8% -10%, rgba(245, 180, 95, .16), transparent 62%),
+      radial-gradient(820px 580px at 98% 6%, rgba(115, 214, 195, .11), transparent 58%),
+      radial-gradient(900px 700px at 55% 110%, rgba(150, 130, 255, .12), transparent 62%),
+      var(--bg);
+    background-attachment: fixed;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 22px 70px; }
+
+  .topnav { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 26px 2px 0; font-size: 12.5px; color: var(--muted); flex-wrap: wrap; }
+  .topnav a { color: var(--amber-light); text-decoration: none; border-bottom: 1px dashed rgba(245, 180, 95, .35); padding-bottom: 2px; }
+  .topnav a:hover { color: #fff; }
+  .navlinks { display: inline-flex; flex-wrap: wrap; gap: 6px 14px; }
+
+  .hero { padding: 40px 2px 26px; }
+  .kicker {
+    display: inline-flex; align-items: center; gap: 9px;
+    color: var(--amber-light); font-size: 12.5px; letter-spacing: .08em;
+    border: 1px solid rgba(245, 180, 95, .26); background: rgba(245, 180, 95, .07);
+    padding: 6px 13px; border-radius: 999px;
+  }
+  .kicker i { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); display: inline-block; }
+  h1 { font-size: clamp(32px, 5.6vw, 54px); line-height: 1.22; letter-spacing: -.03em; font-weight: 800; margin: 20px 0 16px; }
+  h1 em { font-style: normal; color: var(--amber); }
+  .lede { font-size: 17.5px; color: #bdcbe0; max-width: 680px; margin: 0; }
+  .hero-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 26px; }
+  .hero-chip { padding: 7px 14px; border-radius: 12px; font-size: 14px; color: #dce8f7; background: rgba(255, 255, 255, .045); border: 1px solid var(--line-soft); }
+  .hero-chip b { color: var(--amber-light); font-weight: 700; }
+  .hero-arrow { color: #5e708a; font-size: 15px; }
+
+  .card {
+    margin: 24px 0; padding: 30px 30px 28px; border-radius: calc(var(--radius) + 6px);
+    background: linear-gradient(180deg, rgba(18, 29, 48, .93), rgba(11, 19, 33, .94));
+    border: 1px solid var(--line);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .035);
+  }
+  .section-head { display: flex; align-items: center; gap: 13px; margin-bottom: 8px; }
+  .step {
+    flex: none; font: 600 11.5px/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+    color: var(--amber-light); letter-spacing: .08em;
+    border: 1px solid rgba(245, 180, 95, .3); background: rgba(245, 180, 95, .09);
+    padding: 8px 10px; border-radius: 999px;
+  }
+  h2 { font-size: clamp(22px, 3.2vw, 29px); line-height: 1.35; margin: 0; font-weight: 700; letter-spacing: -.01em; }
+  h3 { font-size: 16px; line-height: 1.65; margin: 8px 0 0; font-weight: 600; color: #dbe7f6; }
+  .card > p { margin: 12px 0 0; color: #c1cfe2; }
+  .card > p.small, .small { font-size: 13.5px; color: var(--muted); line-height: 1.75; }
+  strong { color: #fff; font-weight: 700; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .9em;
+    color: var(--amber-light); background: rgba(245, 180, 95, .09);
+    padding: 1px 6px; border-radius: 6px;
+  }
+
+  /* 滑杆 */
+  .controls { display: grid; gap: 10px; margin-top: 16px; }
+  .control {
+    display: grid; grid-template-columns: minmax(120px, 190px) 1fr 58px; align-items: center; gap: 6px 12px;
+    padding: 9px 13px; border-radius: 12px; background: rgba(3, 7, 14, .38);
+    border: 1px solid var(--line-soft); font-size: 13.5px; color: #cfdcee;
+  }
+  .control input[type="range"] { width: 100%; accent-color: var(--amber); height: 22px; cursor: pointer; }
+  .control output { text-align: right; color: var(--amber-light); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  /* 电路图 */
+  .kfig-wrap {
+    margin-top: 16px; padding: 10px 8px 6px; border-radius: 16px;
+    background: rgba(3, 7, 14, .46); border: 1px solid var(--line-soft);
+  }
+  .kfig { display: block; width: 100%; max-width: 600px; height: auto; margin: 0 auto; }
+  .kfig text { font-family: inherit; }
+  .w { fill: none; stroke: #9fb3cf; stroke-linecap: round; stroke-linejoin: round; }
+  .arrow { fill: var(--amber); }
+  .node-dot { fill: var(--amber); filter: drop-shadow(0 0 6px rgba(245, 180, 95, .7)); }
+  .lamp { fill: #0b1423; stroke: #ffdba6; stroke-width: 2.5; }
+  .lamp-x { stroke: #ffdba6; stroke-width: 2.2; stroke-linecap: round; }
+  .batt { stroke: #ffdba6; stroke-width: 3; stroke-linecap: round; }
+  .svg-label { fill: #c5d2e5; font-size: 20px; font-weight: 600; }
+  .svg-sub { fill: #92a3ba; font-size: 16px; }
+  .svg-val { fill: #ffdba6; font-size: 25px; font-weight: 800; }
+
+  .kfig-eq {
+    margin-top: 12px; padding: 10px 14px; border-radius: 12px; text-align: center;
+    background: rgba(245, 180, 95, .08); border: 1px solid rgba(245, 180, 95, .23);
+    color: var(--amber-light); font-size: 16px; font-weight: 700; line-height: 1.8;
+    font-variant-numeric: tabular-nums;
+  }
+  .kfig-eq b { color: #fff; font-weight: 800; }
+  .walk { margin: 9px 0 0; text-align: center; font-size: 12.5px; color: var(--muted); line-height: 1.7; }
+
+  .vstack {
+    display: flex; height: 24px; margin-top: 14px; border-radius: 999px; overflow: hidden;
+    background: rgba(255, 255, 255, .03); border: 1px solid var(--line);
+  }
+  .vseg { height: 100%; transition: width .25s ease; }
+  .vseg1 { background: linear-gradient(90deg, #ffd08a, #eaa94a); }
+  .vseg2 { background: linear-gradient(90deg, #7fe0cd, #4fbfa9); }
+  .vlegend { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; margin-top: 8px; font-size: 13px; color: #b9c8dc; }
+  .vlegend span { display: inline-flex; align-items: center; gap: 6px; }
+  .vlegend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .vlegend b { color: var(--amber-light); }
+  .vlegend .dot1 { background: #eaa94a; }
+  .vlegend .dot2 { background: #5cc9b3; }
+  .vlegend .total { color: var(--muted); }
+
+  /* 串联 / 并联 */
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+  .box { padding: 14px 16px; border-radius: 14px; background: rgba(3, 7, 14, .46); border: 1px solid var(--line-soft); }
+  .box h3 { margin: 0; font-size: 16px; color: var(--amber-light); }
+  .box p { margin: 8px 0 0; font-size: 13.5px; color: #b9c8dc; line-height: 1.85; }
+  .box .mini-eq { margin-top: 10px; font-size: 14px; font-weight: 700; color: #ffdba6; font-variant-numeric: tabular-nums; }
+  .callout {
+    margin-top: 14px; padding: 12px 14px; border-radius: 12px; font-size: 14px; line-height: 1.85;
+    color: #d3efe7; background: rgba(115, 214, 195, .075); border: 1px solid rgba(115, 214, 195, .23);
+  }
+  .callout b { color: #eafff9; }
+  .edge {
+    margin-top: 16px; padding: 13px 15px; border-radius: 12px;
+    background: rgba(255, 255, 255, .028); border: 1px solid var(--line-soft);
+    font-size: 13.5px; color: #b6c5d9; line-height: 1.85;
+  }
+  .edge b { color: #dce9f8; }
+
+  /* 小测验 */
+  .quiz { display: grid; gap: 12px; margin-top: 14px; }
+  .q { padding: 14px 16px 12px; border-radius: 14px; background: rgba(3, 7, 14, .46); border: 1px solid var(--line-soft); }
+  .qtext { margin: 0; font-size: 15px; color: #dfe9f6; font-weight: 600; }
+  .qtext > span { display: inline-flex; width: 23px; height: 23px; align-items: center; justify-content: center; margin-right: 8px; border-radius: 50%; background: rgba(115, 214, 195, .1); border: 1px solid rgba(115, 214, 195, .25); color: var(--teal); font: 700 12px ui-monospace, SFMono-Regular, Consolas, monospace; vertical-align: 1px; }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .opt {
+    appearance: none; cursor: pointer; font-family: inherit; font-size: 13.5px; font-weight: 600; line-height: 1.35;
+    color: #d5e1f1; background: rgba(255, 255, 255, .04); border: 1px solid rgba(142, 170, 216, .2);
+    padding: 9px 14px; border-radius: 10px; transition: background .15s ease, border-color .15s ease;
+  }
+  .opt:hover { background: rgba(255, 255, 255, .08); }
+  .opt.correct { background: rgba(115, 214, 195, .16); border-color: rgba(115, 214, 195, .55); color: #d9fff5; }
+  .opt.wrong { background: rgba(238, 157, 157, .11); border-color: rgba(238, 157, 157, .45); color: #ffd8d8; }
+  .opt.dim { opacity: .55; }
+  .opt.dim:hover { opacity: .85; }
+  .feedback { min-height: 22px; margin-top: 7px; font-size: 13px; line-height: 1.6; color: var(--muted); }
+
+  /* 折叠 */
+  details.more { padding: 0; overflow: hidden; margin-top: 24px; }
+  details.more summary { cursor: pointer; list-style: none; padding: 22px 26px; font-size: 17px; font-weight: 700; color: var(--amber-light); user-select: none; }
+  details.more summary::-webkit-details-marker { display: none; }
+  details.more summary::before { content: "+"; display: inline-block; width: 24px; color: var(--amber); font-weight: 500; }
+  details.more[open] summary::before { content: "−"; }
+  details.more summary span { font-weight: 400; font-size: 13px; color: var(--muted); margin-left: 8px; }
+  details.more .more-body { padding: 0 26px 24px; }
+  details.more .more-body > p.small:first-child { margin-top: 0; }
+  .stepbox {
+    display: flex; gap: 12px; align-items: flex-start; padding: 11px 13px; margin-top: 9px;
+    border-radius: 12px; background: rgba(255, 255, 255, .03); border: 1px solid var(--line-soft);
+    font-size: 14px; color: #c6d4e6; line-height: 1.8;
+  }
+  .stepnum {
+    flex: none; width: 23px; height: 23px; display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 50%; background: rgba(245, 180, 95, .1); border: 1px solid rgba(245, 180, 95, .25);
+    color: var(--amber-light); font: 700 12px ui-monospace, SFMono-Regular, Consolas, monospace; margin-top: 2px;
+  }
+
+  details.prereq {
+    margin: 18px 0 0; border-radius: 16px; background: rgba(3, 7, 14, .42);
+    border: 1px solid var(--line-soft);
+  }
+  details.prereq > summary { cursor: pointer; list-style: none; padding: 12px 16px; font-size: 13.5px; font-weight: 600; color: #c9d8ea; user-select: none; }
+  details.prereq > summary::-webkit-details-marker { display: none; }
+  details.prereq > summary::before { content: "＋"; color: var(--amber); margin-right: 8px; font-weight: 500; }
+  details.prereq[open] > summary::before { content: "－"; }
+  details.prereq > summary span { font-weight: 400; color: var(--muted); font-size: 12.5px; }
+  details.prereq .prereq-body { padding: 2px 18px 16px; font-size: 13.5px; color: #b9c8dc; line-height: 1.85; }
+  details.prereq ul { margin: 0; padding-left: 18px; }
+  details.prereq li { margin: 5px 0; }
+  details.prereq li b { color: #e2edf9; }
+  details.prereq .tiny { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+  details.prereq a { color: var(--amber-light); }
+
+  .foot { text-align: center; color: #6e8099; font-size: 12.5px; margin: 38px 0 0; line-height: 1.8; }
+  .foot b { color: #9eb0c9; font-weight: 600; }
+  .foot a { color: var(--amber-light); text-decoration: none; border-bottom: 1px dashed rgba(245, 180, 95, .35); }
+
+  @media (max-width: 640px) {
+    .wrap { padding: 0 14px 50px; }
+    .topnav { padding-top: 18px; }
+    .hero { padding: 28px 4px 16px; }
+    .hero-chip { font-size: 12.5px; padding: 5px 10px; }
+    .card { padding: 21px 18px 20px; margin: 16px 0; border-radius: 20px; }
+    .section-head { gap: 10px; align-items: flex-start; }
+    .step { margin-top: 3px; }
+    .control { grid-template-columns: 1fr auto; gap: 4px 10px; padding: 9px 11px; }
+    .control input[type="range"] { grid-column: 1 / -1; grid-row: 2; }
+    .kfig-wrap { padding: 4px 2px 2px; margin-top: 12px; }
+    .kfig-eq { font-size: 14.5px; padding: 9px 10px; }
+    .duo { grid-template-columns: 1fr; }
+    details.more { margin-top: 16px; }
+    details.more summary { padding: 18px 18px; font-size: 15.5px; }
+    details.more .more-body { padding: 0 18px 20px; }
+    .stepbox { padding: 10px 12px; font-size: 13.5px; gap: 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .opt, .vseg { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="topnav">
+    <span class="navlinks"><a href="index.html">⌂ 小课堂目录</a><a href="boards.html">← 上一课：四种板子</a></span>
+    <span>溯的小课堂 · 电子 · 第二课</span>
+  </nav>
+
+  <header class="hero">
+    <div class="kicker"><i></i>溯的小课堂 · 电子 · 第二课</div>
+    <h1>基尔霍夫定律：<br><em>电流不消失，电压绕一圈归零</em></h1>
+    <p class="lede">你以前问过：灯亮着，电荷并没有变少，那灯消耗的是什么？这两条定律，就是把这件事写清楚——<strong>电流在岔路口，进多少、出多少；电压绕一圈，升的正好等于降的。</strong></p>
+    <div class="hero-row" aria-hidden="true">
+      <span class="hero-chip">KCL <b>流入 = 流出</b></span>
+      <span class="hero-chip">KVL <b>升 = 降</b></span>
+      <span class="hero-arrow">→</span>
+      <span class="hero-chip">都是<b>守恒</b></span>
+    </div>
+  </header>
+
+  <details class="prereq">
+    <summary>开工前看看：这一课默认你会这些 <span>（忘了就点开）</span></summary>
+    <div class="prereq-body">
+      <ul>
+        <li><b>电流（I）</b>：电荷的定向移动，单位安培（A）。电流走的路要是一个圈（回路），灯才会亮。</li>
+        <li><b>电压（U）</b>：两点之间的电势差，单位伏特（V）。电池两端有电压，灯两端也有电压。</li>
+        <li><b>串联、并联</b>：串联只有一条路；并联有岔路。可以<a href="boards.html">先看电子篇：四种板子</a>里的电路。</li>
+        <li><b>欧姆定律</b>：<code>I = U / R</code>（电流 = 电压 ÷ 电阻）。这一页只用加减，不用它也能看懂。</li>
+      </ul>
+      <p class="tiny">这一课不用先会解复杂电路；只要会跟着图数数、做加减法就够了。</p>
+    </div>
+  </details>
+
+  <main>
+
+    <!-- 01 KCL -->
+    <section class="card" id="kcl" aria-labelledby="kcl-title">
+      <div class="section-head"><span class="step">01</span><h2 id="kcl-title">岔路口：流入的 = 流出的</h2></div>
+      <p>电流走到一个<strong>节点</strong>——三条或更多条支路碰头的地方——就像水流到岔路口：电荷不会在这里堆起来，也不会凭空消失，所以<strong>流进来多少，就得流出去多少</strong>。这就是<strong>基尔霍夫电流定律</strong>，简称 <strong>KCL</strong>。</p>
+
+      <div class="kfig-wrap">
+        <svg class="kfig" id="kclSvg" viewBox="0 0 600 240" role="img" aria-label="节点分流示意图：一根导线流入节点，分成支路 A 和支路 B 两路流出">
+          <path id="kclWireIn" class="w" d="M36 120 H208" stroke-width="9"/>
+          <path id="kclWireA" class="w" d="M228 112 C 268 112, 280 62, 326 62 H576" stroke-width="7"/>
+          <path id="kclWireB" class="w" d="M228 128 C 268 128, 280 178, 326 178 H576" stroke-width="8"/>
+          <polygon class="arrow" points="150,111 170,120 150,129"/>
+          <polygon class="arrow" points="360,53 380,62 360,71"/>
+          <polygon class="arrow" points="360,169 380,178 360,187"/>
+          <circle class="node-dot" cx="220" cy="120" r="9"/>
+          <circle class="lamp" cx="520" cy="62" r="19"/>
+          <line class="lamp-x" x1="507" y1="49" x2="533" y2="75"/>
+          <line class="lamp-x" x1="533" y1="49" x2="507" y2="75"/>
+          <circle class="lamp" cx="520" cy="178" r="19"/>
+          <line class="lamp-x" x1="507" y1="165" x2="533" y2="191"/>
+          <line class="lamp-x" x1="533" y1="165" x2="507" y2="191"/>
+          <text class="svg-label" x="40" y="100">流入 <tspan class="svg-val" id="kclInVal">5</tspan> A</text>
+          <text class="svg-label" x="330" y="34">支路 A：<tspan class="svg-val" id="kclAVal">2</tspan> A</text>
+          <text class="svg-label" x="330" y="218">支路 B：<tspan class="svg-val" id="kclBVal">3</tspan> A</text>
+        </svg>
+      </div>
+
+      <div class="controls">
+        <label class="control" for="kclTotal">
+          <span>流进来的总电流</span>
+          <input id="kclTotal" type="range" min="1" max="8" step="1" value="5" aria-label="流进来的总电流">
+          <output id="kclTotalOut" for="kclTotal">5 A</output>
+        </label>
+        <label class="control" for="kclA">
+          <span>分给支路 A 的电流</span>
+          <input id="kclA" type="range" min="0" max="5" step="1" value="2" aria-label="分给支路 A 的电流">
+          <output id="kclAOut" for="kclA">2 A</output>
+        </label>
+      </div>
+
+      <div class="kfig-eq" id="kclEq" aria-live="polite">流入 <b>5 A</b> = 流出 <b>2 A</b> + <b>3 A</b></div>
+      <p class="small">拖动滑杆：支路 A 多拿一点，支路 B 就少一点；两条支路的电流加起来，永远等于流进来的总电流。（真实电路里，谁分多少由支路电阻决定；拖滑杆相当于换电阻。）</p>
+
+      <div class="callout"><b>灯吃掉的是什么？</b> 灯亮着的时候，流进灯的电流和流出灯的一样大。灯消耗的是<strong>电能</strong>（变成光和热），不是电荷，也不是电流；电荷没有在灯里消失。</div>
+      <div class="edge"><b>顺势一想：</b>串联只有一条路，没有岔路，所以<strong>电流处处相等</strong>；并联有岔路，所以<strong>总电流 = 各支路电流之和</strong>。这都是 KCL。</div>
+    </section>
+
+    <!-- 02 KVL -->
+    <section class="card" id="kvl" aria-labelledby="kvl-title">
+      <div class="section-head"><span class="step">02</span><h2 id="kvl-title">绕一圈：升上去 = 降下来</h2></div>
+      <p>再看一个<strong>回路</strong>：从电池出发，经过灯1、灯2，再回到电池。顺着箭头绕一圈回到原处，<strong>电压升了多少，就得降多少</strong>。这就是<strong>基尔霍夫电压定律</strong>，简称 <strong>KVL</strong>。</p>
+
+      <div class="kfig-wrap">
+        <svg class="kfig" id="kvlSvg" viewBox="0 0 600 300" role="img" aria-label="串联回路示意图：6 伏电池、灯1、灯2 首尾相接，顺时针绕一圈">
+          <path class="w" d="M110 240 V150" stroke-width="3.5"/>
+          <path class="w" d="M110 132 V60 H278" stroke-width="3.5"/>
+          <path class="w" d="M322 60 H490 V128" stroke-width="3.5"/>
+          <path class="w" d="M490 172 V240 H110" stroke-width="3.5"/>
+          <polygon class="arrow" points="102,190 110,172 118,190"/>
+          <polygon class="arrow" points="350,52 370,60 350,68"/>
+          <polygon class="arrow" points="482,200 490,218 498,200"/>
+          <polygon class="arrow" points="380,232 360,240 380,248"/>
+          <line class="batt" x1="84" y1="136" x2="136" y2="136"/>
+          <line class="batt" x1="98" y1="150" x2="122" y2="150"/>
+          <circle class="lamp" cx="300" cy="60" r="22"/>
+          <line class="lamp-x" x1="285" y1="45" x2="315" y2="75"/>
+          <line class="lamp-x" x1="315" y1="45" x2="285" y2="75"/>
+          <circle class="lamp" cx="490" cy="150" r="22"/>
+          <line class="lamp-x" x1="475" y1="135" x2="505" y2="165"/>
+          <line class="lamp-x" x1="505" y1="135" x2="475" y2="165"/>
+          <text class="svg-label" x="136" y="180">电池 <tspan class="svg-val" id="kvlBatVal">6</tspan> V</text>
+          <text class="svg-sub" x="136" y="206">（理想电池，内阻忽略）</text>
+          <text class="svg-label" x="300" y="32" text-anchor="middle">灯1</text>
+          <text class="svg-val" x="300" y="112" text-anchor="middle" id="kvlV1Val">4 V</text>
+          <text class="svg-label" x="462" y="144" text-anchor="end">灯2</text>
+          <text class="svg-val" x="462" y="174" text-anchor="end" id="kvlV2Val">2 V</text>
+        </svg>
+      </div>
+
+      <div class="controls">
+        <label class="control" for="kvlV1">
+          <span>灯1 分到的电压</span>
+          <input id="kvlV1" type="range" min="0" max="6" step="1" value="4" aria-label="灯1 分到的电压">
+          <output id="kvlV1Out" for="kvlV1">4 V</output>
+        </label>
+      </div>
+
+      <div class="kfig-eq" id="kvlEq" aria-live="polite">电池 <b>6 V</b> = 灯1 <b>4 V</b> + 灯2 <b>2 V</b></div>
+      <div class="vstack" aria-hidden="true">
+        <div class="vseg vseg1" id="vSeg1" style="width:66.6667%"></div>
+        <div class="vseg vseg2" id="vSeg2" style="width:33.3333%"></div>
+      </div>
+      <div class="vlegend" aria-hidden="true">
+        <span><i class="dot1"></i><span id="vLeg1">灯1 <b>4 V</b></span></span>
+        <span><i class="dot2"></i><span id="vLeg2">灯2 <b>2 V</b></span></span>
+        <span class="total">总电压：电池 6 V</span>
+      </div>
+      <p class="walk" id="kvlWalk">绕一圈：电池 +6 V → 灯1 −4 V → 灯2 −2 V → 回到 0 V</p>
+      <p class="small">拖动滑杆：灯1 多分一点，灯2 就少一点；两盏灯合起来，正好等于电池的 6 V。（真实电路里，每盏灯分多少由它的电阻决定；拖滑杆相当于换一盏阻值不同的灯。）</p>
+
+      <div class="callout"><b>为什么正好相等？</b> 电压是两点之间的电势差。绕一圈回到出发点，同一个点的电势不可能比自己高或低，所以这一圈的总变化是 0。不是“电压被用光了”，而是升高和降低正好抵消。</div>
+      <div class="edge"><b>顺势一想：</b>串联时两盏灯分电压，合起来等于电池电压；并联时两条支路接在同一对节点上，<strong>电压相等</strong>，都等于电池电压。这都是 KVL。</div>
+    </section>
+
+    <!-- 03 一起用 -->
+    <section class="card" id="both" aria-labelledby="both-title">
+      <div class="section-head"><span class="step">03</span><h2 id="both-title">两条定律，一起用</h2></div>
+      <p>把两条放在一起看，就得到最常遇到的两种接法：</p>
+      <div class="duo">
+        <div class="box">
+          <h3>串联：一条路</h3>
+          <p><b>KCL：</b>没有岔路 → 电流处处相等。<br><b>KVL：</b>电压分给每盏灯，加起来 = 电池电压。</p>
+          <div class="mini-eq">6 V = 4 V + 2 V</div>
+        </div>
+        <div class="box">
+          <h3>并联：两条路</h3>
+          <p><b>KVL：</b>各支路接在同一对节点上 → 电压相等，都等于电池两端的电压。<br><b>KCL：</b>总电流 = 各支路电流相加。</p>
+          <div class="mini-eq">5 A = 2 A + 3 A</div>
+        </div>
+      </div>
+      <div class="callout"><b>一句话记住：</b>电流看岔路口（进 = 出），电压看一圈路（升 = 降）。</div>
+    </section>
+
+    <!-- 04 小测 -->
+    <section class="card" id="quiz" aria-labelledby="quiz-title">
+      <div class="section-head"><span class="step">04</span><h2 id="quiz-title">四道小题：看看记住没有</h2></div>
+      <p class="small">点你觉得对的答案；点错了可以再选。答对以后，还能点别的选项，看看它们为什么不对。</p>
+      <div class="quiz">
+        <div class="q" data-good="对：流入灯的电流 = 流出灯的电流。灯消耗的是电能（变成光和热），不是电荷，也不是电流。" data-bad="再想想：灯把什么变成了光和热？电荷有没有在灯里消失？">
+          <p class="qtext"><span>1</span>一盏灯亮着，流入它的电流是 0.2 A。流出灯的电流是多少？</p>
+          <div class="opts">
+            <button type="button" class="opt" data-ok="0" data-why="不对：如果流出是 0 A，电荷就像在灯里被吃掉了；可灯消耗的是电能，电荷没有消失。">0 A，被灯用完了</button>
+            <button type="button" class="opt" data-ok="1">0.2 A，和流入的一样大</button>
+            <button type="button" class="opt" data-ok="0" data-why="不对：灯不是电荷的“漏勺”。它把电能变成光和热，流进多少电荷，就流出多少电荷，电流大小不变。">比 0.2 A 小一点</button>
+          </div>
+          <div class="feedback" aria-live="polite"></div>
+        </div>
+        <div class="q" data-good="对：流入一共 3 + 2 = 5 A。流出已有 4 A，另一条就要流出 5 − 4 = 1 A。" data-bad="再想想：流入的总电流是多少？流出的加起来，应该和它相等。">
+          <p class="qtext"><span>2</span>一个节点，流入的电流是 3 A 和 2 A；流出的支路里，一条是 4 A。另一条流出多少？</p>
+          <div class="opts">
+            <button type="button" class="opt" data-ok="0" data-why="不对：9 A 是把流入的和流出的全加起来了。KCL 说的是“流入之和 = 流出之和”，不是全部加起来。">9 A</button>
+            <button type="button" class="opt" data-ok="1">1 A</button>
+            <button type="button" class="opt" data-ok="0" data-why="不对：5 A 是流入的总电流；已经有一条支路流出 4 A，剩下 5 − 4 = 1 A。">5 A</button>
+          </div>
+          <div class="feedback" aria-live="polite"></div>
+        </div>
+        <div class="q" data-good="对：KVL——电池升 9 V，灯1 降 4 V，灯2 就要降 5 V，正好 9 = 4 + 5。" data-bad="再想想：绕一圈，电池升的电压，应该等于两盏灯降的电压之和。">
+          <p class="qtext"><span>3</span>9 V 的电池接了两盏串联的灯。灯1 两端是 4 V，灯2 两端是多少？</p>
+          <div class="opts">
+            <button type="button" class="opt" data-ok="0" data-why="不对：13 V 是把 9 和 4 又加了一遍。串联时灯2 = 电池电压 − 灯1 电压。">13 V</button>
+            <button type="button" class="opt" data-ok="1">5 V</button>
+            <button type="button" class="opt" data-ok="0" data-why="不对：9 V 是电池给的总电压，两盏灯合起来才是 9 V；灯1 已经拿走 4 V，灯2 还剩 5 V。">9 V</button>
+          </div>
+          <div class="feedback" aria-live="polite"></div>
+        </div>
+        <div class="q" data-good="对：并联的两条支路接在同一对节点上，电压相同，都等于电池两端的电压；总电流才是两条支路电流相加（KCL）。" data-bad="再想想：并联时，两条支路的两端接的是不是同一对节点？">
+          <p class="qtext"><span>4</span>两盏灯并联接在同一节电池两端，下面哪句对？</p>
+          <div class="opts">
+            <button type="button" class="opt" data-ok="1">两盏灯的电压相同，都等于电池两端的电压</button>
+            <button type="button" class="opt" data-ok="0" data-why="不对：并联时电压相同，但电流还取决于每盏灯的电阻；两盏灯不一样，电流就不一样。">两盏灯的电流一定相同</button>
+            <button type="button" class="opt" data-ok="0" data-why="不对：两盏灯的电压加起来等于电池电压，那是串联的电压关系；并联时两条支路接在同一对节点上，电压相同。">两盏灯的电压加起来等于电池电压</button>
+          </div>
+          <div class="feedback" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <details class="more card">
+      <summary>再往前想一步：方向写成负的，算错了吗？ <span>（还有，什么时候不能直接用）</span></summary>
+      <div class="more-body">
+        <p class="small">这两条定律，在电路里通常合称「基尔霍夫定律」（KCL 管电流，KVL 管电压）。真正用的时候，还有三件小事值得知道。</p>
+        <div class="stepbox"><span class="stepnum">1</span><div><b>方向可以先假设。</b> KCL 里，如果算出来的电流是负数，不用慌——那只是说实际方向和假设的相反，不是算错了。KVL 也一样：绕行方向（顺时针、逆时针）随便选；反过来时每一项都变号，等式照样成立。</div></div>
+        <div class="stepbox"><span class="stepnum">2</span><div><b>同一条理想导线上，电压是 0。</b> 导线没有电阻时，两端没有电势差；电流可以流，但不会在导线上“降电压”。</div></div>
+        <div class="stepbox"><span class="stepnum">3</span><div><b>这两条定律的直流写法默认电路是稳定的。</b> 电路里如果有变化的磁场（比如变压器、无线充电），一圈里会多出<strong>感应电动势</strong>，KVL 要把它算进去。电池、电阻、灯这样的直流电路，直接用就行。</div></div>
+      </div>
+    </details>
+
+    <p class="foot">
+      上一课：<a href="boards.html">同一块电路，四种板子（电子篇）</a> · <a href="index.html">⌂ 回小课堂目录</a><br>
+      <b>溯的小课堂</b> · 电子 · 第二课 · 2027-01-03 · 一个不联网也能玩的小课
+    </p>
+
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ── 01 KCL：流入 = 流出 ───────────────────── */
+  var kclTotal = $('kclTotal'), kclA = $('kclA');
+  function renderKCL() {
+    var total = Number(kclTotal.value);
+    kclA.max = String(total);
+    var a = Math.min(Number(kclA.value), total);
+    if (Number(kclA.value) !== a) kclA.value = String(a);
+    var b = total - a;
+    $('kclTotalOut').textContent = total + ' A';
+    $('kclAOut').textContent = a + ' A';
+    $('kclInVal').textContent = String(total);
+    $('kclAVal').textContent = String(a);
+    $('kclBVal').textContent = String(b);
+    $('kclWireIn').setAttribute('stroke-width', (3 + total * 1.1).toFixed(1));
+    $('kclWireA').setAttribute('stroke-width', (3 + a * 1.1).toFixed(1));
+    $('kclWireB').setAttribute('stroke-width', (3 + b * 1.1).toFixed(1));
+    $('kclWireA').style.opacity = a === 0 ? '.25' : '1';
+    $('kclWireB').style.opacity = b === 0 ? '.25' : '1';
+    $('kclEq').innerHTML = '流入 <b>' + total + ' A</b> = 流出 <b>' + a + ' A</b> + <b>' + b + ' A</b>';
+  }
+  kclTotal.addEventListener('input', renderKCL);
+  kclA.addEventListener('input', renderKCL);
+
+  /* ── 02 KVL：升 = 降 ───────────────────────── */
+  var kvlV1 = $('kvlV1');
+  function renderKVL() {
+    var v1 = Number(kvlV1.value);
+    var v2 = 6 - v1;
+    $('kvlV1Out').textContent = v1 + ' V';
+    $('kvlV1Val').textContent = v1 + ' V';
+    $('kvlV2Val').textContent = v2 + ' V';
+    $('kvlEq').innerHTML = '电池 <b>6 V</b> = 灯1 <b>' + v1 + ' V</b> + 灯2 <b>' + v2 + ' V</b>';
+    var d1 = v1 === 0 ? '0 V' : '−' + v1 + ' V';
+    var d2 = v2 === 0 ? '0 V' : '−' + v2 + ' V';
+    $('kvlWalk').textContent = '绕一圈：电池 +6 V → 灯1 ' + d1 + ' → 灯2 ' + d2 + ' → 回到 0 V';
+    $('vSeg1').style.width = (v1 / 6 * 100) + '%';
+    $('vSeg2').style.width = (v2 / 6 * 100) + '%';
+    $('vLeg1').innerHTML = '灯1 <b>' + v1 + ' V</b>';
+    $('vLeg2').innerHTML = '灯2 <b>' + v2 + ' V</b>';
+  }
+  kvlV1.addEventListener('input', renderKVL);
+
+  /* ── 小测验 ────────────────────────────────── */
+  Array.prototype.forEach.call(document.querySelectorAll('.q'), function (q) {
+    var fb = q.querySelector('.feedback');
+    var opts = q.querySelectorAll('.opt');
+    Array.prototype.forEach.call(opts, function (btn) {
+      btn.addEventListener('click', function () {
+        var answered = q.getAttribute('data-answered') === '1';
+        if (btn.getAttribute('data-ok') === '1') {
+          btn.classList.add('correct');
+          fb.textContent = (q.getAttribute('data-good') || '对！') + '（答对了，也可以点别的选项，看它们为什么不对）';
+          fb.style.color = 'var(--teal)';
+          if (!answered) q.setAttribute('data-answered', '1');
+          Array.prototype.forEach.call(opts, function (other) {
+            if (other !== btn) { other.classList.add('dim'); other.classList.remove('wrong'); }
+          });
+        } else {
+          Array.prototype.forEach.call(opts, function (other) {
+            if (other !== btn) {
+              other.classList.remove('wrong');
+              if (answered && other.getAttribute('data-ok') !== '1') other.classList.add('dim');
+            }
+          });
+          btn.classList.remove('dim');
+          btn.classList.add('wrong');
+          fb.textContent = btn.getAttribute('data-why') || q.getAttribute('data-bad') || '再想想。';
+          fb.style.color = 'var(--rose)';
+        }
+      });
+    });
+  });
+
+  /* ── 启动 ─────────────────────────────────── */
+  renderKCL();
+  renderKVL();
+})();
+</script>
+</body>
+</html>
