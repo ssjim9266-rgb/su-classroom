@@ -38,6 +38,7 @@
   .topnav { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 26px 2px 0; font-size: 12.5px; color: var(--muted); flex-wrap: wrap; }
   .topnav a { color: var(--amber-light); text-decoration: none; border-bottom: 1px dashed rgba(245, 180, 95, .35); padding-bottom: 2px; }
   .topnav a:hover { color: #fff; }
+  .navlinks { display: inline-flex; gap: 8px 16px; flex-wrap: wrap; }
 
   .hero { padding: 40px 2px 26px; }
   .kicker {
@@ -339,8 +340,8 @@
 <div class="wrap">
 
   <nav class="topnav">
-    <a href="index.html">← 上一课：除法小课堂</a>
-    <span>溯的小课堂 · 第二课</span>
+    <span class="navlinks"><a href="index.html">⌂ 小课堂目录</a><a href="division.html">← 上一课：除法小课堂</a></span>
+    <span>溯的小课堂 · 数学 · 第二课</span>
   </nav>
 
   <header class="hero">
@@ -360,7 +361,7 @@
     <summary>开工前看看：这一课默认你会这些 <span>（忘了就点开）</span></summary>
     <div class="prereq-body">
       <ul>
-        <li><b>整颗分 + 余数</b>：<code>14 ÷ 4 = 3 …… 余 2</code> 是“每盘先拿 3 颗整的，剩下 2 颗”。不会就<a href="index.html">先看第一课</a>。</li>
+        <li><b>整颗分 + 余数</b>：<code>14 ÷ 4 = 3 …… 余 2</code> 是“每盘先拿 3 颗整的，剩下 2 颗”。不会就<a href="division.html">先看第一课</a>。</li>
         <li><b>“平均分”</b>：每一份一样大。</li>
         <li><b>乘法</b>：<code>3 × 4 = 12</code> 就是 3 个 4 相加。</li>
       </ul>
@@ -427,7 +428,7 @@
       <details class="prereq inline">
         <summary>这里要用到：整颗分和余数 <span>（忘了就点开）</span></summary>
         <div class="prereq-body">
-          先整颗整颗地分：每盘拿整颗，拿到不够每盘再拿一颗就停，停下来的那些就是余数。比如 <code>14 ÷ 4 = 3 …… 余 2</code>：每盘 3 颗整的，还剩 2 颗。忘了的话，第一课的<a href="index.html">分糖机</a>可以再分一遍。
+          先整颗整颗地分：每盘拿整颗，拿到不够每盘再拿一颗就停，停下来的那些就是余数。比如 <code>14 ÷ 4 = 3 …… 余 2</code>：每盘 3 颗整的，还剩 2 颗。忘了的话，第一课的<a href="division.html">分糖机</a>可以再分一遍。
         </div>
       </details>
 
@@ -593,8 +594,9 @@
   </main>
 
   <footer class="foot">
-    <p style="margin:0 0 6px"><a href="index.html">← 上一课：除法小课堂</a></p>
+    <p style="margin:0 0 6px"><a href="division.html">← 上一课：除法小课堂</a></p>
     <p style="margin:0 0 6px"><a href="boards.html">另外一节：同一块电路，四种板子（电子篇）→</a></p>
+    <p style="margin:0 0 6px"><a href="index.html">⌂ 回小课堂目录</a></p>
     <b>溯的小课堂</b> · 第二课 · 2027-01-01 · 一个不联网也能玩的分数入门页
   </footer>
 </div>
