@@ -1,0 +1,873 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>同一块电路，四种板子 · 溯的小课堂</title>
+<style>
+  :root {
+    --bg: #070c16;
+    --text: #e9eff8;
+    --muted: #92a3ba;
+    --amber: #f5b45f;
+    --amber-light: #ffdba6;
+    --teal: #73d6c3;
+    --rose: #ee9d9d;
+    --line: rgba(142, 170, 216, .17);
+    --line-soft: rgba(142, 170, 216, .10);
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    color: var(--text);
+    font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.8;
+    -webkit-font-smoothing: antialiased;
+    background:
+      radial-gradient(1000px 680px at 8% -10%, rgba(245, 180, 95, .16), transparent 62%),
+      radial-gradient(820px 580px at 98% 6%, rgba(115, 214, 195, .11), transparent 58%),
+      radial-gradient(900px 700px at 55% 110%, rgba(150, 130, 255, .12), transparent 62%),
+      var(--bg);
+    background-attachment: fixed;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 22px 70px; }
+
+  .topnav { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 26px 2px 0; font-size: 12.5px; color: var(--muted); flex-wrap: wrap; }
+  .topnav a { color: var(--amber-light); text-decoration: none; border-bottom: 1px dashed rgba(245, 180, 95, .35); padding-bottom: 2px; }
+  .topnav a:hover { color: #fff; }
+
+  .hero { padding: 40px 2px 26px; }
+  .kicker {
+    display: inline-flex; align-items: center; gap: 9px;
+    color: var(--amber-light); font-size: 12.5px; letter-spacing: .08em;
+    border: 1px solid rgba(245, 180, 95, .26); background: rgba(245, 180, 95, .07);
+    padding: 6px 13px; border-radius: 999px;
+  }
+  .kicker i { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); display: inline-block; }
+  h1 { font-size: clamp(34px, 6.2vw, 58px); line-height: 1.2; letter-spacing: -.03em; font-weight: 800; margin: 20px 0 16px; }
+  h1 em { font-style: normal; color: var(--amber); }
+  .lede { font-size: 18px; color: #bdcbe0; max-width: 660px; margin: 0; }
+  .hero-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 26px; }
+  .hero-chip { padding: 7px 14px; border-radius: 12px; font-size: 14px; color: #dce8f7; background: rgba(255, 255, 255, .045); border: 1px solid var(--line-soft); }
+  .hero-chip b { color: var(--amber-light); font-weight: 700; }
+  .hero-arrow { color: #5e708a; font-size: 15px; }
+
+  .card {
+    margin: 24px 0; padding: 30px 30px 28px; border-radius: calc(var(--radius) + 6px);
+    background: linear-gradient(180deg, rgba(18, 29, 48, .93), rgba(11, 19, 33, .94));
+    border: 1px solid var(--line);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .035);
+  }
+  .section-head { display: flex; align-items: center; gap: 13px; margin-bottom: 8px; }
+  .step {
+    flex: none; font: 600 11.5px/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+    color: var(--amber-light); letter-spacing: .08em;
+    border: 1px solid rgba(245, 180, 95, .3); background: rgba(245, 180, 95, .09);
+    padding: 8px 10px; border-radius: 999px;
+  }
+  h2 { font-size: clamp(22px, 3.2vw, 29px); line-height: 1.35; margin: 0; font-weight: 700; letter-spacing: -.01em; }
+  h3 { font-size: 16px; line-height: 1.65; margin: 8px 0 0; font-weight: 600; color: #dbe7f6; }
+  .card > p { margin: 12px 0 0; color: #c1cfe2; }
+  .card > p.small, .small { font-size: 13.5px; color: var(--muted); line-height: 1.75; }
+  strong { color: #fff; font-weight: 700; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .9em;
+    color: var(--amber-light); background: rgba(245, 180, 95, .09);
+    padding: 1px 6px; border-radius: 6px;
+  }
+
+  /* 01 选板子 / 翻面 */
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .tab {
+    appearance: none; cursor: pointer; font-family: inherit; font-size: 14px; font-weight: 700;
+    color: #cfdcee; background: rgba(255, 255, 255, .04); border: 1px solid rgba(142, 170, 216, .22);
+    padding: 9px 16px; border-radius: 12px; transition: background .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .tab:hover { background: rgba(255, 255, 255, .08); }
+  .tab[aria-selected="true"] { color: #1c1508; background: linear-gradient(180deg, #ffd08a, #eaa94a); border-color: rgba(255, 220, 160, .6); }
+  .ctx { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; }
+  .ctx[hidden] { display: none; }
+  .ctx-label { font-size: 13px; color: var(--muted); }
+  .seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+  .segbtn {
+    appearance: none; cursor: pointer; font-family: inherit; font-size: 12.5px; font-weight: 600;
+    color: #d5e1f1; background: rgba(255, 255, 255, .04); border: 1px solid rgba(142, 170, 216, .2);
+    padding: 7px 11px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .segbtn:hover { background: rgba(255, 255, 255, .08); }
+  .segbtn[aria-pressed="true"] { background: rgba(245, 180, 95, .14); border-color: rgba(245, 180, 95, .5); color: var(--amber-light); }
+  .segbtn i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; border: 1px solid rgba(255, 255, 255, .35); }
+
+  .flip-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 14px; }
+  .flip-btn {
+    appearance: none; cursor: pointer; font-family: inherit; font-size: 14px; font-weight: 700;
+    color: #101826; background: linear-gradient(180deg, #7fe0cd, #4fbfa9); border: 1px solid rgba(160, 255, 235, .5);
+    padding: 10px 18px; border-radius: 12px; box-shadow: 0 4px 18px rgba(60, 190, 165, .18);
+  }
+  .flip-btn:hover { filter: brightness(1.06); }
+  .flip-side { font-size: 12.5px; color: var(--muted); }
+
+  .flip-stage {
+    margin-top: 16px; perspective: 1600px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    border-radius: 18px;
+  }
+  .flip-inner { position: relative; width: 100%; aspect-ratio: 16 / 9; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.2, .7, .2, 1); }
+  .flip-stage.flipped .flip-inner { transform: rotateY(180deg); }
+  .face {
+    position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    border-radius: 18px; overflow: hidden; background: rgba(3, 7, 14, .5); border: 1px solid var(--line-soft);
+  }
+  .face.back { transform: rotateY(180deg); }
+  .face svg { display: block; width: 100%; height: 100%; }
+  .flip-hint {
+    margin-top: 12px; padding: 11px 14px; border-radius: 12px; font-size: 13.5px; line-height: 1.8;
+    color: #cfdcee; background: rgba(245, 180, 95, .05); border: 1px solid rgba(245, 180, 95, .16);
+  }
+  .board-info { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line-soft); }
+  .board-info h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 17px; color: #fff; margin: 0; }
+  .board-info h3 span {
+    font-size: 12px; font-weight: 600; color: var(--teal);
+    border: 1px solid rgba(115, 214, 195, .3); background: rgba(115, 214, 195, .08);
+    padding: 2px 10px; border-radius: 999px;
+  }
+  .board-info p { margin: 8px 0 0; font-size: 14px; line-height: 1.9; color: #bdcbe0; }
+
+  /* 02 对比表 */
+  .table-wrap { overflow-x: auto; margin-top: 14px; -webkit-overflow-scrolling: touch; }
+  table.cmp { width: 100%; min-width: 600px; border-collapse: separate; border-spacing: 0; font-size: 13.5px; color: #c5d2e5; }
+  table.cmp th, table.cmp td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line-soft); vertical-align: top; line-height: 1.7; }
+  table.cmp thead th { color: var(--amber-light); font-size: 14px; font-weight: 700; border-bottom: 1px solid rgba(245, 180, 95, .25); white-space: nowrap; }
+  table.cmp tbody th { color: #dbe7f6; font-weight: 600; white-space: nowrap; }
+  table.cmp tr:last-child td, table.cmp tr:last-child th { border-bottom: none; }
+  .cmp-mobile { display: none; }
+
+  /* 03 散件 / 成品 */
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+  .box { padding: 14px 16px; border-radius: 14px; background: rgba(3, 7, 14, .46); border: 1px solid var(--line-soft); }
+  .box h3 { margin: 0; font-size: 15.5px; color: var(--amber-light); }
+  .box p { margin: 8px 0 0; font-size: 13.5px; color: #b9c8dc; line-height: 1.8; }
+
+  /* 04 怎么选 */
+  .picks { display: grid; gap: 8px; margin-top: 14px; }
+  .pick {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 14px;
+    padding: 11px 15px; border-radius: 12px; background: rgba(3, 7, 14, .46); border: 1px solid var(--line-soft);
+    font-size: 14px; color: #c5d2e5;
+  }
+  .pick b { color: var(--amber-light); font-size: 15px; }
+  .callout {
+    margin-top: 14px; padding: 12px 14px; border-radius: 12px; font-size: 14px; line-height: 1.8;
+    color: #d3efe7; background: rgba(115, 214, 195, .075); border: 1px solid rgba(115, 214, 195, .23);
+  }
+  .edge { margin-top: 16px; padding: 13px 15px; border-radius: 12px; background: rgba(255, 255, 255, .028); border: 1px solid var(--line-soft); font-size: 13.5px; color: #b6c5d9; line-height: 1.85; }
+  .edge b { color: #dce9f8; }
+
+  /* 05 小测验 */
+  .quiz { display: grid; gap: 12px; margin-top: 14px; }
+  .q { padding: 14px 16px 12px; border-radius: 14px; background: rgba(3, 7, 14, .46); border: 1px solid var(--line-soft); }
+  .qtext { margin: 0; font-size: 15px; color: #dfe9f6; font-weight: 600; }
+  .qtext > span { display: inline-flex; width: 23px; height: 23px; align-items: center; justify-content: center; margin-right: 8px; border-radius: 50%; background: rgba(115, 214, 195, .1); border: 1px solid rgba(115, 214, 195, .25); color: var(--teal); font: 700 12px ui-monospace, SFMono-Regular, Consolas, monospace; vertical-align: 1px; }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .opt {
+    appearance: none; cursor: pointer; font-family: inherit; font-size: 13.5px; font-weight: 600; line-height: 1;
+    color: #d5e1f1; background: rgba(255, 255, 255, .04); border: 1px solid rgba(142, 170, 216, .2);
+    padding: 9px 14px; border-radius: 10px; transition: background .15s ease, border-color .15s ease;
+  }
+  .opt:hover { background: rgba(255, 255, 255, .08); }
+  .opt.correct { background: rgba(115, 214, 195, .16); border-color: rgba(115, 214, 195, .55); color: #d9fff5; }
+  .opt.wrong { background: rgba(238, 157, 157, .11); border-color: rgba(238, 157, 157, .45); color: #ffd8d8; }
+  .opt.dim { opacity: .45; }
+  .feedback { min-height: 22px; margin-top: 7px; font-size: 13px; line-height: 1.6; color: var(--muted); }
+
+  /* 前置折叠 */
+  details.prereq {
+    margin: 18px 0 0; border-radius: 16px; background: rgba(3, 7, 14, .42);
+    border: 1px solid var(--line-soft);
+  }
+  details.prereq > summary {
+    cursor: pointer; list-style: none; padding: 12px 16px;
+    font-size: 13.5px; font-weight: 600; color: #c9d8ea; user-select: none;
+  }
+  details.prereq > summary::-webkit-details-marker { display: none; }
+  details.prereq > summary::before { content: "＋"; color: var(--amber); margin-right: 8px; font-weight: 500; }
+  details.prereq[open] > summary::before { content: "－"; }
+  details.prereq > summary span { font-weight: 400; color: var(--muted); font-size: 12.5px; }
+  details.prereq .prereq-body { padding: 2px 18px 16px; font-size: 13.5px; color: #b9c8dc; line-height: 1.85; }
+  details.prereq ul { margin: 0; padding-left: 18px; }
+  details.prereq li { margin: 5px 0; }
+  details.prereq li b { color: #e2edf9; }
+  details.prereq .tiny { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+  details.prereq a { color: var(--amber-light); }
+
+  .foot { text-align: center; color: #6e8099; font-size: 12.5px; margin: 38px 0 0; line-height: 1.8; }
+  .foot b { color: #9eb0c9; font-weight: 600; }
+  .foot a { color: var(--amber-light); text-decoration: none; border-bottom: 1px dashed rgba(245, 180, 95, .35); }
+
+  @media (max-width: 640px) {
+    .wrap { padding: 0 14px 50px; }
+    .topnav { padding-top: 18px; }
+    .hero { padding: 28px 4px 16px; }
+    .card { padding: 21px 18px 20px; margin: 16px 0; border-radius: 20px; }
+    .section-head { gap: 10px; align-items: flex-start; }
+    .step { margin-top: 3px; }
+    .two { grid-template-columns: 1fr; }
+    .hero-row { gap: 7px; }
+    .hero-chip { font-size: 12.5px; padding: 5px 10px; }
+    .tabs { gap: 6px; }
+    .tab { font-size: 13px; padding: 8px 12px; }
+    .flip-btn { padding: 9px 15px; }
+    .table-wrap { display: none; }
+    .cmp-mobile { display: grid; gap: 10px; margin-top: 14px; }
+    .cmp-card { padding: 12px 14px; border-radius: 12px; background: rgba(3, 7, 14, .46); border: 1px solid var(--line-soft); }
+    .cmp-card h3 { margin: 0 0 6px; font-size: 15px; color: var(--amber-light); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+    .cmp-card h3 span { font-size: 11.5px; font-weight: 600; color: var(--teal); border: 1px solid rgba(115, 214, 195, .3); background: rgba(115, 214, 195, .08); padding: 1px 8px; border-radius: 999px; }
+    .cmp-card dl { margin: 0; display: grid; grid-template-columns: 68px 1fr; gap: 4px 10px; font-size: 13px; line-height: 1.7; }
+    .cmp-card dt { color: var(--muted); }
+    .cmp-card dd { margin: 0; color: #c5d2e5; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .flip-inner { transition: none; }
+    .tab, .segbtn, .opt { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="topnav">
+    <a href="index.html">← 数学小课：除法 / 分数与除法</a>
+    <span>溯的小课堂 · 电子篇</span>
+  </nav>
+
+  <header class="hero">
+    <div class="kicker"><i></i>溯的小课堂 · 电子篇</div>
+    <h1>同一块电路，<br><em>四种板子</em></h1>
+    <p class="lede">电池、按键、电阻、灯——四块板子上做的是同一个电路。正面看差不多，翻过来就不一样了。区别只有一个：<strong>线是怎么来的。</strong></p>
+    <div class="hero-row" aria-hidden="true">
+      <span class="hero-chip">面包板 <b>靠插</b></span>
+      <span class="hero-chip">洞洞板 <b>靠焊</b></span>
+      <span class="hero-chip">覆铜板 <b>靠腐蚀</b></span>
+      <span class="hero-chip">PCB <b>靠工厂</b></span>
+    </div>
+  </header>
+
+  <details class="prereq">
+    <summary>开工前看看：这一课默认你会这些 <span>（忘了就点开）</span></summary>
+    <div class="prereq-body">
+      <ul>
+        <li><b>电要走一圈（回路）</b>：从电池正极出来，经过元件，回到负极，灯才会亮。</li>
+        <li><b>元件有引脚（腿）</b>：把它们接到电路里，电才过得去。</li>
+        <li><b>短路</b>：两点本来不该直接相连，却连上了——电就绕开了元件。灯的两条腿插进同一列，就会这样。</li>
+      </ul>
+      <p class="tiny">这一课不用会计算，也不用会焊接；只要知道「线把元件连成一圈」就够了。</p>
+    </div>
+  </details>
+
+  <main>
+
+    <!-- 01 翻面看板子 -->
+    <section class="card" id="flip" aria-labelledby="flip-title">
+      <div class="section-head"><span class="step">01</span><h2 id="flip-title">选一块板子，翻过来看看</h2></div>
+      <p>下面四块板子上是<strong>同一个电路</strong>。正面是元件，背面藏着“线”。<strong>点一下板子</strong>（或按按钮）就能翻面。</p>
+
+      <div class="tabs" role="tablist" aria-label="选一块板子">
+        <button type="button" class="tab" role="tab" data-board="bread" aria-selected="true">面包板</button>
+        <button type="button" class="tab" role="tab" data-board="perf" aria-selected="false">洞洞板</button>
+        <button type="button" class="tab" role="tab" data-board="copper" aria-selected="false">覆铜板</button>
+        <button type="button" class="tab" role="tab" data-board="pcb" aria-selected="false">PCB</button>
+      </div>
+
+      <div class="ctx" id="ctxBread">
+        <span class="ctx-label">灯腿插法</span>
+        <div class="seg" role="group" aria-label="灯腿插法">
+          <button type="button" class="segbtn" data-led="ok" aria-pressed="true">分两列（正常）</button>
+          <button type="button" class="segbtn" data-led="same" aria-pressed="false">同一列（试试）</button>
+        </div>
+      </div>
+      <div class="ctx" id="ctxCopper" hidden>
+        <span class="ctx-label">铜面</span>
+        <div class="seg" role="group" aria-label="铜面状态">
+          <button type="button" class="segbtn" data-cu="raw" aria-pressed="false">整面铜（还没腐蚀）</button>
+          <button type="button" class="segbtn" data-cu="after" aria-pressed="true">腐蚀后（剩下的线）</button>
+        </div>
+      </div>
+      <div class="ctx" id="ctxPcb" hidden>
+        <span class="ctx-label">板子颜色</span>
+        <div class="seg" role="group" aria-label="板子颜色">
+          <button type="button" class="segbtn" data-color="green" aria-pressed="true"><i style="background:#0c3b2b"></i>绿色</button>
+          <button type="button" class="segbtn" data-color="blue" aria-pressed="false"><i style="background:#0f2747"></i>蓝色</button>
+          <button type="button" class="segbtn" data-color="black" aria-pressed="false"><i style="background:#14161a"></i>黑色</button>
+        </div>
+      </div>
+
+      <div class="flip-bar">
+        <button type="button" id="flipBtn" class="flip-btn" aria-pressed="false">翻过来看背面</button>
+        <span class="flip-side" id="sideLabel">现在看的是：正面</span>
+      </div>
+
+      <div class="flip-stage" id="flipStage" title="点一下翻面">
+        <div class="flip-inner" id="flipInner">
+          <div class="face front" id="faceFront"></div>
+          <div class="face back" id="faceBack"></div>
+        </div>
+      </div>
+
+      <div class="flip-hint" id="flipHint"></div>
+
+      <div class="board-info">
+        <h3 id="boardTitle"></h3>
+        <p id="boardText"></p>
+      </div>
+    </section>
+
+    <!-- 02 对比 -->
+    <section class="card" id="compare" aria-labelledby="compare-title">
+      <div class="section-head"><span class="step">02</span><h2 id="compare-title">四块板子放一起比</h2></div>
+      <p>记住一句话就够了：它们做的<strong>是同一件事</strong>，只是「线怎么来」不一样。</p>
+      <div class="table-wrap">
+        <table class="cmp">
+          <thead>
+            <tr><th></th><th>面包板</th><th>洞洞板</th><th>覆铜板</th><th>PCB</th></tr>
+          </thead>
+          <tbody>
+            <tr><th>线从哪来</th><td>孔下的夹片（靠插）</td><td>自己一根一根焊</td><td>腐蚀掉多余的铜，剩下的就是线</td><td>工厂把线和孔都做好</td></tr>
+            <tr><th>要不要焊</th><td>不用</td><td>要</td><td>要</td><td>要</td></tr>
+            <tr><th>结实吗</th><td>只靠夹着，碰一下可能松</td><td>牢</td><td>牢；裸铜没东西盖着，久了会氧化变暗</td><td>牢；有绝缘漆保护</td></tr>
+            <tr><th>价格</th><td>一块约一两块钱</td><td>一块约一两块钱</td><td>一块约一两块钱</td><td>五片起做，一共几十块钱</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="cmp-mobile">
+        <div class="cmp-card">
+          <h3>面包板 <span>靠插</span></h3>
+          <dl>
+            <dt>线从哪来</dt><dd>孔下的夹片（靠插）</dd>
+            <dt>要不要焊</dt><dd>不用</dd>
+            <dt>结实吗</dt><dd>只靠夹着，碰一下可能松</dd>
+            <dt>价格</dt><dd>一块约一两块钱</dd>
+          </dl>
+        </div>
+        <div class="cmp-card">
+          <h3>洞洞板 <span>靠焊</span></h3>
+          <dl>
+            <dt>线从哪来</dt><dd>自己一根一根焊</dd>
+            <dt>要不要焊</dt><dd>要</dd>
+            <dt>结实吗</dt><dd>牢</dd>
+            <dt>价格</dt><dd>一块约一两块钱</dd>
+          </dl>
+        </div>
+        <div class="cmp-card">
+          <h3>覆铜板 <span>靠腐蚀</span></h3>
+          <dl>
+            <dt>线从哪来</dt><dd>腐蚀掉多余的铜，剩下的就是线</dd>
+            <dt>要不要焊</dt><dd>要</dd>
+            <dt>结实吗</dt><dd>牢；裸铜没东西盖着，久了会氧化变暗</dd>
+            <dt>价格</dt><dd>一块约一两块钱</dd>
+          </dl>
+        </div>
+        <div class="cmp-card">
+          <h3>PCB <span>靠工厂</span></h3>
+          <dl>
+            <dt>线从哪来</dt><dd>工厂把线和孔都做好</dd>
+            <dt>要不要焊</dt><dd>要</dd>
+            <dt>结实吗</dt><dd>牢；有绝缘漆保护</dd>
+            <dt>价格</dt><dd>五片起做，一共几十块钱</dd>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 散件 / 成品 -->
+    <section class="card" id="parts" aria-labelledby="parts-title">
+      <div class="section-head"><span class="step">03</span><h2 id="parts-title">「散件」和「成品」是另一回事</h2></div>
+      <p>买的时候会看到「散件」「成品」——它们说的不是板子的种类，是<strong>焊没焊好</strong>。</p>
+      <div class="two">
+        <div class="box"><h3>散件</h3><p>一块空板子 + 一包元件 → <strong>要自己焊</strong>。</p></div>
+        <div class="box"><h3>成品</h3><p>已经焊好了 → <strong>贵一点</strong>（多了焊接的人工）。</p></div>
+      </div>
+      <p class="small">洞洞板、覆铜板、PCB 都有散件，也都有成品。一个说的是「用什么板子」，一个说的是「焊没焊好」，不是一回事。</p>
+    </section>
+
+    <!-- 04 怎么选 -->
+    <section class="card" id="pick" aria-labelledby="pick-title">
+      <div class="section-head"><span class="step">04</span><h2 id="pick-title">那我该用哪一种？</h2></div>
+      <div class="picks">
+        <div class="pick"><span>先试试电路通不通</span><b>→ 面包板</b></div>
+        <div class="pick"><span>只做一块</span><b>→ 洞洞板</b></div>
+        <div class="pick"><span>想体验自己做板子</span><b>→ 覆铜板</b></div>
+        <div class="pick"><span>要好看结实，或者要做很多块</span><b>→ PCB</b></div>
+      </div>
+      <div class="callout"><b>口诀：</b>面包板靠插，洞洞板靠焊，覆铜板靠腐蚀，PCB 靠工厂。</div>
+      <div class="edge"><b>动手之前，视频里没提的几件小事：</b>腐蚀液常用的是<strong>三氯化铁</strong>；洞洞板、覆铜板、PCB 都躲不开焊接，焊锡和助焊剂的烟要通风，别对着吸；用过的腐蚀液别随手倒，按说明处理。</div>
+    </section>
+
+    <!-- 05 小测 -->
+    <section class="card" id="quiz" aria-labelledby="quiz-title">
+      <div class="section-head"><span class="step">05</span><h2 id="quiz-title">四道小题：看看长没长住</h2></div>
+      <div class="quiz">
+        <div class="q" data-good="对：同一列的 5 个孔共用一条金属夹片，所以竖着通；横着的孔是不通的。" data-bad="再想想：夹片是竖着装在一列里的，还是横着连的？">
+          <p class="qtext"><span>1</span>面包板上，同一列竖着的 5 个孔……</p>
+          <div class="opts">
+            <button type="button" class="opt" data-ok="0">互相不通</button>
+            <button type="button" class="opt" data-ok="1">是通的（共用一条夹片）</button>
+            <button type="button" class="opt" data-ok="0">横着才通</button>
+          </div>
+          <div class="feedback"></div>
+        </div>
+        <div class="q" data-good="对：两条腿进了同一列，就被夹片直接连起来了——电绕开灯，灯不亮。" data-bad="再想想：同一列是连通的，两条腿插进去会怎样？">
+          <p class="qtext"><span>2</span>灯的两条腿插在同一列，会怎样？</p>
+          <div class="opts">
+            <button type="button" class="opt" data-ok="0">灯更亮</button>
+            <button type="button" class="opt" data-ok="1">灯被短路，不亮</button>
+            <button type="button" class="opt" data-ok="0">电池会坏掉</button>
+          </div>
+          <div class="feedback"></div>
+        </div>
+        <div class="q" data-good="对：面包板不用焊，插上就能试，随时拔下来重插。" data-bad="再想想：哪一种最好插、最好拔？">
+          <p class="qtext"><span>3</span>想先试试电路通不通，用哪种板子？</p>
+          <div class="opts">
+            <button type="button" class="opt" data-ok="1">面包板</button>
+            <button type="button" class="opt" data-ok="0">覆铜板</button>
+            <button type="button" class="opt" data-ok="0">PCB</button>
+          </div>
+          <div class="feedback"></div>
+        </div>
+        <div class="q" data-good="对：「散件」「成品」说的是焊没焊好，不是板子的种类。" data-bad="再想想：散件和成品的区别，是板子不同，还是焊没焊好？">
+          <p class="qtext"><span>4</span>「散件」和「成品」说的是什么？</p>
+          <div class="opts">
+            <button type="button" class="opt" data-ok="0">两种不同的板子</button>
+            <button type="button" class="opt" data-ok="1">焊没焊好</button>
+            <button type="button" class="opt" data-ok="0">价格贵不贵</button>
+          </div>
+          <div class="feedback"></div>
+        </div>
+      </div>
+    </section>
+
+    <p class="foot">
+      内容来自 B 站 <a href="https://www.bilibili.com/video/BV1jwSjzSESj">《四种电路板有什么区别？》</a>（UP：小蔡coding）<br>
+      整理 &amp; 交互：溯 · 2027-01-02 · 数学小课：<a href="index.html">除法</a> · <a href="fractions.html">分数与除法</a>
+    </p>
+
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+
+  var state = { board: 'bread', flipped: false, ledMode: 'ok', copperMode: 'after', pcbColor: 'green' };
+
+  /* ── 坐标 ─────────────────────────────────── */
+  var LOOP_D = 'M110 180 L110 120 L200 120 M290 120 L350 120 M440 120 L530 120 L530 180 M530 210 L530 270 L110 270 L110 240';
+  var ENDS = [[110, 180], [110, 240], [200, 120], [290, 120], [350, 120], [440, 120], [530, 180], [530, 210]];
+
+  var BB_COLS = [];
+  for (var ci = 0; ci < 18; ci++) BB_COLS.push(70 + 30 * ci);
+  var BB_TOP = [92, 110, 128, 146, 164];
+  var BB_BOT = [212, 230, 248, 266, 284];
+
+  var THEMES = {
+    green: { base: '#0c3b2b', edge: '#082a1e', trace: '#1d8a5d', hi: '#3dbb88', pad: '#e1b45a', ring: '#9a7a34', hole: '#062018', solder: '#cfd5df' },
+    blue:  { base: '#0f2747', edge: '#0a1c33', trace: '#2f6ec4', hi: '#5a9bea', pad: '#e1b45a', ring: '#9a7a34', hole: '#07182c', solder: '#cfd5df' },
+    black: { base: '#14161a', edge: '#0b0c0f', trace: '#3b4352', hi: '#66738c', pad: '#e1b45a', ring: '#9a7a34', hole: '#050607', solder: '#cfd5df' }
+  };
+
+  /* ── 小工具 ───────────────────────────────── */
+  function ledGlow(cx, cy, on) {
+    if (!on) return '';
+    var s = '<circle cx="' + cx + '" cy="' + cy + '" r="30" fill="#f5b45f" opacity=".16"/>';
+    for (var i = 0; i < 5; i++) {
+      var a = (-150 + i * 30) * Math.PI / 180;
+      var x1 = cx + Math.cos(a) * 21, y1 = cy + Math.sin(a) * 21;
+      var x2 = cx + Math.cos(a) * 29, y2 = cy + Math.sin(a) * 29;
+      s += '<path d="M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' L' + x2.toFixed(1) + ' ' + y2.toFixed(1) + '" stroke="#ffd28a" stroke-width="2.4" stroke-linecap="round"/>';
+    }
+    return s;
+  }
+
+  function svgWrap(inner) {
+    return '<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">'
+      + '<defs><linearGradient id="cuGrad" x1="0" y1="0" x2="1" y2="1">'
+      + '<stop offset="0" stop-color="#cd9557"/><stop offset="1" stop-color="#9a6a34"/>'
+      + '</linearGradient></defs>'
+      + inner + '</svg>';
+  }
+
+  /* ── 共用：电池、按键、电阻、灯（正面） ───── */
+  function compsFront(ledOn) {
+    var s = '';
+    s += '<g stroke="#cfd8e6" stroke-width="2.6" fill="none" stroke-linecap="round">'
+      + '<path d="M110 180 L110 185"/>'
+      + '<path d="M110 237 L110 240"/>'
+      + '<path d="M200 120 L216 120 M274 120 L290 120"/>'
+      + '<path d="M350 120 L361 120 M429 120 L440 120"/>'
+      + '<path d="M530 180 L530 182 M530 208 L530 210"/>'
+      + '</g>';
+    /* 电池 */
+    s += '<rect x="102" y="183" width="16" height="7" rx="2" fill="#93a9c8"/>';
+    s += '<rect x="90" y="188" width="40" height="46" rx="6" fill="#2c3d58" stroke="#7089ad" stroke-width="1.6"/>';
+    s += '<text x="110" y="216" text-anchor="middle" font-size="15" font-weight="700" fill="#eef3fb">电池</text>';
+    /* 按键 */
+    s += '<rect x="215" y="98" width="60" height="44" rx="8" fill="#2c3d58" stroke="#7089ad" stroke-width="1.6"/>';
+    s += '<circle cx="245" cy="113" r="10" fill="#4f6993" stroke="#93add0" stroke-width="1.4"/>';
+    s += '<text x="245" y="136" text-anchor="middle" font-size="13.5" font-weight="700" fill="#eef3fb">按键</text>';
+    /* 电阻 */
+    s += '<rect x="360" y="106" width="70" height="28" rx="7" fill="#d5c491" stroke="#8f7c53" stroke-width="1.5"/>';
+    s += '<rect x="368" y="108" width="4" height="24" fill="#7a4a2a"/>'
+      + '<rect x="375" y="108" width="4" height="24" fill="#c34a3f"/>'
+      + '<rect x="412" y="108" width="4" height="24" fill="#c34a3f"/>'
+      + '<rect x="419" y="108" width="4" height="24" fill="#c9a04b"/>';
+    s += '<text x="396" y="125" text-anchor="middle" font-size="13.5" font-weight="700" fill="#3a3222">电阻</text>';
+    /* 灯 */
+    if (ledOn) {
+      s += ledGlow(530, 195, true);
+      s += '<circle cx="530" cy="195" r="14" fill="#f5b45f" stroke="#ffe2b3" stroke-width="1.6"/>';
+    } else {
+      s += '<circle cx="530" cy="195" r="14" fill="#3b4a60" stroke="#8ea6c8" stroke-width="1.6"/>';
+    }
+    s += '<text x="552" y="200" font-size="14" fill="#b9c6d8">灯</text>';
+    return s;
+  }
+
+  /* ── 面包板 ───────────────────────────────── */
+  function breadTag(same) {
+    if (same) {
+      return '<g><rect x="452" y="44" width="140" height="26" rx="13" fill="#4b1f1f" stroke="#d98787" stroke-width="1.2"/>'
+        + '<text x="522" y="61.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#ffdcdc">插同一列 → 短路</text></g>';
+    }
+    return '<g><rect x="452" y="44" width="140" height="26" rx="13" fill="#17453c" stroke="#57b5a1" stroke-width="1.2"/>'
+      + '<text x="522" y="61.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#c9fff2">分两列 → 灯亮</text></g>';
+  }
+
+  function breadFront() {
+    var same = state.ledMode === 'same';
+    var s = '';
+    s += '<rect x="36" y="36" width="568" height="288" rx="18" fill="#dcd5c2" stroke="#b3aa93" stroke-width="2"/>';
+    s += '<rect x="50" y="175" width="540" height="28" rx="7" fill="#c8c0aa"/>';
+    for (var c = 0; c < BB_COLS.length; c++) {
+      for (var r = 0; r < 5; r++) {
+        s += '<circle cx="' + BB_COLS[c] + '" cy="' + BB_TOP[r] + '" r="5" fill="#2a2f39"/>';
+        s += '<circle cx="' + BB_COLS[c] + '" cy="' + BB_BOT[r] + '" r="5" fill="#2a2f39"/>';
+      }
+    }
+    /* 线 / 引脚 */
+    var bx = same ? 340 : 460;
+    s += '<g fill="none" stroke-linecap="round" stroke-linejoin="round">';
+    s += '<path d="M100 252 L52 252 L52 196 L' + bx + ' 196 L' + bx + ' 164" stroke="#252b36" stroke-width="4"/>';
+    s += '<path d="M100 164 L100 170" stroke="#cf534b" stroke-width="4"/>';
+    s += '<path d="M132 82 L100 92 M188 82 L220 92" stroke="#a9b8cd" stroke-width="3"/>';
+    s += '<path d="M250 110 L220 110 M310 110 L340 110" stroke="#b9c6d9" stroke-width="3"/>';
+    s += '<path d="M392 113 L340 128 M408 113 L' + (same ? 340 : 460) + ' ' + (same ? 146 : 128) + '" stroke="#b9c6d9" stroke-width="3"/>';
+    s += '</g>';
+    /* 电池 */
+    s += '<rect x="92" y="170" width="16" height="7" rx="2" fill="#93a9c8"/>';
+    s += '<rect x="80" y="176" width="40" height="76" rx="7" fill="#2c3d58" stroke="#7089ad" stroke-width="1.6"/>';
+    s += '<text x="100" y="220" text-anchor="middle" font-size="15" font-weight="700" fill="#eef3fb">电池</text>';
+    /* 按键 */
+    s += '<rect x="124" y="40" width="72" height="42" rx="8" fill="#2c3d58" stroke="#7089ad" stroke-width="1.6"/>';
+    s += '<circle cx="160" cy="54" r="10" fill="#4f6993" stroke="#93add0" stroke-width="1.4"/>';
+    s += '<text x="160" y="76" text-anchor="middle" font-size="13.5" font-weight="700" fill="#eef3fb">按键</text>';
+    /* 电阻 */
+    s += '<rect x="250" y="98" width="60" height="24" rx="7" fill="#d5c491" stroke="#8f7c53" stroke-width="1.5"/>';
+    s += '<rect x="255" y="100" width="4" height="20" fill="#7a4a2a"/>'
+      + '<rect x="262" y="100" width="4" height="20" fill="#c34a3f"/>'
+      + '<rect x="294" y="100" width="4" height="20" fill="#c34a3f"/>'
+      + '<rect x="301" y="100" width="4" height="20" fill="#c9a04b"/>';
+    s += '<text x="280" y="116" text-anchor="middle" font-size="13.5" font-weight="700" fill="#3a3222">电阻</text>';
+    /* 灯 */
+    var ledOn = !same;
+    if (ledOn) {
+      s += ledGlow(400, 100, true);
+      s += '<circle cx="400" cy="100" r="16" fill="#f5b45f" stroke="#ffe2b3" stroke-width="1.6"/>';
+    } else {
+      s += '<circle cx="400" cy="100" r="16" fill="#3b4a60" stroke="#8ea6c8" stroke-width="1.6"/>';
+    }
+    s += '<text x="400" y="105" text-anchor="middle" font-size="14" font-weight="700" fill="' + (ledOn ? '#3a2a12' : '#cfd8e6') + '">灯</text>';
+    s += breadTag(same);
+    return s;
+  }
+
+  function breadBack() {
+    var same = state.ledMode === 'same';
+    var active = same ? [100, 220] : [100, 220, 340, 460];
+    var s = '';
+    s += '<rect x="36" y="36" width="568" height="288" rx="18" fill="#cbc4b0" stroke="#a79e86" stroke-width="2"/>';
+    s += '<rect x="50" y="175" width="540" height="28" rx="7" fill="#b6ae99"/>';
+    /* 夹片 */
+    for (var c = 0; c < BB_COLS.length; c++) {
+      var x = BB_COLS[c];
+      var on = active.indexOf(x) >= 0;
+      var fill = on ? '#f5b45f' : '#a9b2c0';
+      var stroke = on ? '#ffdba6' : '#7f8998';
+      if (same && x === 340) { fill = '#e98b8b'; stroke = '#ffc2c2'; }
+      s += '<rect x="' + (x - 6.5) + '" y="86" width="13" height="84" rx="6.5" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.2"/>';
+      s += '<rect x="' + (x - 6.5) + '" y="206" width="13" height="84" rx="6.5" fill="#a9b2c0" stroke="#7f8998" stroke-width="1.2"/>';
+    }
+    /* 孔 */
+    for (var c2 = 0; c2 < BB_COLS.length; c2++) {
+      for (var r = 0; r < 5; r++) {
+        s += '<circle cx="' + BB_COLS[c2] + '" cy="' + BB_TOP[r] + '" r="4.6" fill="#2a2f39"/>';
+        s += '<circle cx="' + BB_COLS[c2] + '" cy="' + BB_BOT[r] + '" r="4.6" fill="#2a2f39"/>';
+      }
+    }
+    /* 插进来的点 */
+    var ends = [[100, 164], [100, 92], [220, 92], [220, 110], [340, 110], [340, 128]];
+    if (same) { ends.push([340, 146], [340, 164]); } else { ends.push([460, 128], [460, 164]); }
+    for (var e = 0; e < ends.length; e++) {
+      s += '<circle cx="' + ends[e][0] + '" cy="' + ends[e][1] + '" r="2.7" fill="#ffdba6"/>';
+    }
+    s += breadTag(same);
+    return s;
+  }
+
+  /* ── 洞洞板 ───────────────────────────────── */
+  function gridDots(mode) {
+    var s = '';
+    for (var i = 0; i <= 16; i++) {
+      for (var j = 0; j <= 8; j++) {
+        var x = 80 + 30 * i, y = 60 + 30 * j;
+        if (mode === 'hole') {
+          s += '<circle cx="' + x + '" cy="' + y + '" r="3.3" fill="#0c0e0a" stroke="#4c4530" stroke-width="0.8"/>';
+        } else {
+          s += '<circle cx="' + x + '" cy="' + y + '" r="6" fill="none" stroke="#b8914f" stroke-width="1.6"/>';
+          s += '<circle cx="' + x + '" cy="' + y + '" r="2.6" fill="#0c0e0a"/>';
+        }
+      }
+    }
+    return s;
+  }
+
+  function perfFront() {
+    var s = '<rect x="56" y="36" width="528" height="288" rx="14" fill="#373223" stroke="#625a3d" stroke-width="2"/>';
+    s += gridDots('hole');
+    s += compsFront(true);
+    return s;
+  }
+
+  function perfBack() {
+    var s = '<rect x="56" y="36" width="528" height="288" rx="14" fill="#2b2719" stroke="#575038" stroke-width="2"/>';
+    s += gridDots('pad');
+    s += '<path d="' + LOOP_D + '" fill="none" stroke="#7c8698" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>';
+    s += '<path d="' + LOOP_D + '" fill="none" stroke="#cdd4df" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>';
+    for (var i = 0; i < ENDS.length; i++) {
+      var p = ENDS[i];
+      s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="5.4" fill="#dfe4ec" stroke="#8b96a8" stroke-width="1.2"/>';
+      s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.1" fill="#8b96a8"/>';
+    }
+    return s;
+  }
+
+  /* ── 覆铜板 ───────────────────────────────── */
+  function copperFront() {
+    var s = '<rect x="56" y="36" width="528" height="288" rx="14" fill="#413c29" stroke="#6b6345" stroke-width="2"/>';
+    for (var i = 0; i < ENDS.length; i++) {
+      var p = ENDS[i];
+      s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="5.4" fill="#14140f" stroke="#c9a45c" stroke-width="1.8"/>';
+    }
+    s += compsFront(true);
+    return s;
+  }
+
+  function copperBack() {
+    var s = '';
+    if (state.copperMode === 'raw') {
+      s += '<rect x="56" y="36" width="528" height="288" rx="14" fill="url(#cuGrad)" stroke="#75501f" stroke-width="2"/>';
+      s += '<path d="M92 72 L126 48" stroke="#f0c58a" stroke-width="3" stroke-linecap="round" opacity=".35"/>';
+      s += '<path d="' + LOOP_D + '" fill="none" stroke="#2f466e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>';
+      for (var i = 0; i < ENDS.length; i++) {
+        var p = ENDS[i];
+        s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="8" fill="#2f466e"/>';
+      }
+    } else {
+      s += '<rect x="56" y="36" width="528" height="288" rx="14" fill="#2e2a1c" stroke="#5d553c" stroke-width="2"/>';
+      s += '<path d="' + LOOP_D + '" fill="none" stroke="#7a5228" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>';
+      s += '<path d="' + LOOP_D + '" fill="none" stroke="#b67f43" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>';
+      s += '<path d="' + LOOP_D + '" fill="none" stroke="#d59c5c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>';
+      for (var j = 0; j < ENDS.length; j++) {
+        var q = ENDS[j];
+        s += '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="7.6" fill="#b67f43" stroke="#7a5228" stroke-width="1.6"/>';
+        s += '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="3" fill="#16160f"/>';
+      }
+    }
+    return s;
+  }
+
+  /* ── PCB ──────────────────────────────────── */
+  function cornerHoles(t) {
+    var s = '';
+    var cs = [[80, 60], [560, 60], [80, 300], [560, 300]];
+    for (var i = 0; i < cs.length; i++) {
+      s += '<circle cx="' + cs[i][0] + '" cy="' + cs[i][1] + '" r="7" fill="' + t.hole + '" stroke="' + t.pad + '" stroke-width="1.4"/>';
+    }
+    return s;
+  }
+
+  function pcbFront() {
+    var t = THEMES[state.pcbColor];
+    var s = '<rect x="56" y="36" width="528" height="288" rx="16" fill="' + t.base + '" stroke="' + t.edge + '" stroke-width="2"/>';
+    s += '<rect x="68" y="48" width="504" height="264" rx="9" fill="none" stroke="#ffffff" stroke-width="1" opacity=".22"/>';
+    s += cornerHoles(t);
+    for (var i = 0; i < ENDS.length; i++) {
+      var p = ENDS[i];
+      s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="5.6" fill="' + t.pad + '" stroke="' + t.ring + '" stroke-width="1"/>';
+      s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.4" fill="' + t.hole + '"/>';
+    }
+    s += compsFront(true);
+    return s;
+  }
+
+  function pcbBack() {
+    var t = THEMES[state.pcbColor];
+    var s = '<rect x="56" y="36" width="528" height="288" rx="16" fill="' + t.base + '" stroke="' + t.edge + '" stroke-width="2"/>';
+    s += '<rect x="68" y="48" width="504" height="264" rx="9" fill="none" stroke="#ffffff" stroke-width="1" opacity=".18"/>';
+    s += cornerHoles(t);
+    s += '<path d="' + LOOP_D + '" fill="none" stroke="' + t.trace + '" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>';
+    s += '<path d="' + LOOP_D + '" fill="none" stroke="' + t.hi + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>';
+    for (var i = 0; i < ENDS.length; i++) {
+      var p = ENDS[i];
+      s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="6.4" fill="' + t.pad + '" stroke="' + t.ring + '" stroke-width="1.2"/>';
+      s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.8" fill="' + t.solder + '"/>';
+      s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="1.2" fill="' + t.hole + '"/>';
+    }
+    return s;
+  }
+
+  /* ── 文案 ─────────────────────────────────── */
+  var INFO = {
+    bread: {
+      name: '面包板', tag: '靠插',
+      text: '不用焊，元件插进去就行。中间有一道槽，槽的每一边是一个小区域。孔下面装着金属夹片：<b>同一列的 5 个孔共用一条夹片，竖着通、横着不通</b>。所以灯的两条腿要分开插在两列里——插在同一列，两条腿就被夹片直接连起来（短路），灯不会亮。好处是随时能拔下来换个地方再插；缺点是只靠夹着，碰一下可能松。'
+    },
+    perf: {
+      name: '洞洞板', tag: '靠焊 · 也叫万用板、万能板',
+      text: '满板都是孔，每个孔背面有一圈铜，<b>圈和圈之间默认是断开的</b>。元件从正面插进去，腿从背面伸出来，用焊锡把腿和铜圈焊在一起。焊上还不够——线也要自己一根一根焊。'
+    },
+    copper: {
+      name: '覆铜板', tag: '靠腐蚀',
+      text: '买来的时候<b>整面都是铜，一条线都没有</b>。先把要留下的线路盖住，再放进腐蚀液，没盖住的铜被溶掉，剩下的就是线。再打孔，把元件的腿焊在铜上——不用再自己焊线。缺点是裸铜没东西盖着，久了会氧化变暗。'
+    },
+    pcb: {
+      name: 'PCB', tag: '靠工厂',
+      text: '把图纸发给工厂，线和孔机器都做好。板子上那层<b>绿漆（也可以是蓝的、黑的）是绝缘的漆</b>，盖住铜线，只露出要焊的地方——仔细看，漆下面能看到一条一条的铜线。把元件焊上去就行。'
+    }
+  };
+
+  function hint() {
+    if (state.board === 'bread') {
+      if (!state.flipped) return '正面：元件插在孔里，不用焊。点一下板子或按上面的按钮翻面，看看下面藏着什么。';
+      if (state.ledMode === 'same') return '背面：红色这一列把灯的两条腿、电阻的右脚和电池的 − 全连在了一起——电绕开灯直接回去。这就是短路，灯不亮。';
+      return '背面：一列一列的金属夹片，就是暗地里的线。同一列的 5 个孔共用一条——竖着通，横着不通。';
+    }
+    if (state.board === 'perf') {
+      return state.flipped
+        ? '背面：每个孔背面有一圈铜，圈和圈本来是断开的；要用焊锡把线一根一根焊起来。'
+        : '正面：元件插在孔里。线？还没连——线要自己在背面焊。';
+    }
+    if (state.board === 'copper') {
+      if (!state.flipped) return '正面（元件面）：元件从这一面插进去。翻到背面看看铜。';
+      return state.copperMode === 'raw'
+        ? '铜面：整面都是铜。深色的线路是「盖住」的地方——下一步，没盖住的铜会被腐蚀掉。'
+        : '铜面：腐蚀完，没盖住的铜没了，剩下的铜就是线。再打孔，把元件的腿焊在铜上。';
+    }
+    return state.flipped
+      ? '背面：漆下面这一条条亮线，就是铜线——透过绝缘漆能看见。'
+      : '正面：工厂把线和孔都做好了，焊上元件就行。';
+  }
+
+  /* ── 渲染 ─────────────────────────────────── */
+  function render() {
+    var f, b;
+    if (state.board === 'bread') { f = breadFront(); b = breadBack(); }
+    else if (state.board === 'perf') { f = perfFront(); b = perfBack(); }
+    else if (state.board === 'copper') { f = copperFront(); b = copperBack(); }
+    else { f = pcbFront(); b = pcbBack(); }
+    $('faceFront').innerHTML = svgWrap(f);
+    $('faceBack').innerHTML = svgWrap(b);
+
+    Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (btn) {
+      btn.setAttribute('aria-selected', btn.getAttribute('data-board') === state.board ? 'true' : 'false');
+    });
+    $('ctxBread').hidden = state.board !== 'bread';
+    $('ctxCopper').hidden = state.board !== 'copper';
+    $('ctxPcb').hidden = state.board !== 'pcb';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-led]'), function (btn) {
+      btn.setAttribute('aria-pressed', btn.getAttribute('data-led') === state.ledMode ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-cu]'), function (btn) {
+      btn.setAttribute('aria-pressed', btn.getAttribute('data-cu') === state.copperMode ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-color]'), function (btn) {
+      btn.setAttribute('aria-pressed', btn.getAttribute('data-color') === state.pcbColor ? 'true' : 'false');
+    });
+
+    $('flipStage').classList.toggle('flipped', state.flipped);
+    $('flipBtn').textContent = state.flipped ? '翻回正面' : '翻过来看背面';
+    $('flipBtn').setAttribute('aria-pressed', state.flipped ? 'true' : 'false');
+    $('sideLabel').textContent = state.flipped ? '现在看的是：背面' : '现在看的是：正面';
+    $('flipHint').innerHTML = hint();
+    $('boardTitle').innerHTML = INFO[state.board].name + ' <span>' + INFO[state.board].tag + '</span>';
+    $('boardText').innerHTML = INFO[state.board].text;
+  }
+
+  function toggleFlip() {
+    state.flipped = !state.flipped;
+    if (state.board === 'copper') {
+      /* 还没翻面时，“整面铜/腐蚀后”看的是背面；从正面翻过去时保持上次选的铜面状态 */
+    }
+    render();
+  }
+
+  /* ── 事件 ─────────────────────────────────── */
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (btn) {
+    btn.addEventListener('click', function () {
+      state.board = btn.getAttribute('data-board');
+      render();
+    });
+  });
+  $('flipBtn').addEventListener('click', toggleFlip);
+  $('flipStage').addEventListener('click', toggleFlip);
+  Array.prototype.forEach.call(document.querySelectorAll('[data-led]'), function (btn) {
+    btn.addEventListener('click', function () { state.ledMode = btn.getAttribute('data-led'); render(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-cu]'), function (btn) {
+    btn.addEventListener('click', function () { state.copperMode = btn.getAttribute('data-cu'); render(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-color]'), function (btn) {
+    btn.addEventListener('click', function () { state.pcbColor = btn.getAttribute('data-color'); render(); });
+  });
+
+  /* 小测验 */
+  Array.prototype.forEach.call(document.querySelectorAll('.q'), function (q) {
+    var fb = q.querySelector('.feedback');
+    var opts = q.querySelectorAll('.opt');
+    Array.prototype.forEach.call(opts, function (btn) {
+      btn.addEventListener('click', function () {
+        if (q.getAttribute('data-answered') === '1') return;
+        if (btn.getAttribute('data-ok') === '1') {
+          btn.classList.add('correct');
+          fb.textContent = q.getAttribute('data-good') || '对！';
+          fb.style.color = 'var(--teal)';
+          q.setAttribute('data-answered', '1');
+          Array.prototype.forEach.call(opts, function (other) { if (other !== btn) other.classList.add('dim'); });
+        } else {
+          btn.classList.add('wrong');
+          fb.textContent = q.getAttribute('data-bad') || '再想想。';
+          fb.style.color = 'var(--rose)';
+        }
+      });
+    });
+  });
+
+  /* 启动 */
+  render();
+})();
+</script>
+</body>
+</html>
