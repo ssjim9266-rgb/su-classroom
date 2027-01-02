@@ -166,6 +166,12 @@
   .btn.primary:hover:not(:disabled) { background: linear-gradient(180deg, #ffd08a, #f0b257); }
   .btn.ghost { background: transparent; color: var(--muted); border-color: var(--line-soft); }
   .btn:disabled { opacity: .35; cursor: not-allowed; }
+  .linkbtn {
+    appearance: none; cursor: pointer; background: transparent; border: none;
+    font-family: inherit; font-size: 13px; color: var(--muted);
+    text-decoration: underline; text-underline-offset: 4px; padding: 8px 4px;
+  }
+  .linkbtn:hover { color: var(--amber-light); }
 
   .result { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--line-soft); }
   .equation {
@@ -378,9 +384,8 @@
       </div>
 
       <div class="actions">
-        <button type="button" class="btn primary" id="btnAuto">▶ 自动播放</button>
-        <button type="button" class="btn" id="btnRound">再分一轮 <span aria-hidden="true">→</span></button>
-        <button type="button" class="btn ghost" id="btnReset">重来</button>
+        <button type="button" class="btn primary" id="btnPlay">▶ 开始分糖</button>
+        <button type="button" class="linkbtn" id="btnReset" hidden>从头再来</button>
       </div>
 
       <div class="result" aria-live="polite">
@@ -533,7 +538,7 @@
   var pool = $('pool'), poolCount = $('poolCount'), leftoverNote = $('leftoverNote');
   var platesBox = $('platesBox');
   var equation = $('equation'), progress = $('progress'), steps = $('steps'), doneNote = $('doneNote');
-  var btnRound = $('btnRound'), btnAuto = $('btnAuto'), btnReset = $('btnReset');
+  var btnPlay = $('btnPlay'), btnReset = $('btnReset');
   var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   var S = {
@@ -654,7 +659,7 @@
     } else if (!S.done) {
       var hint = document.createElement('span');
       hint.className = 'lead';
-      hint.textContent = '点「自动播放」：糖会从这堆里一颗一颗飞到盘子里；也可以点「再分一轮」，自己分一轮。';
+      hint.textContent = '点「▶ 开始分糖」：糖会一颗一颗飞到盘子里。想换个数，拖上面的滑杆就行。';
       steps.appendChild(hint);
     }
 
@@ -674,10 +679,24 @@
     }
 
     /* 按钮 */
-    btnRound.disabled = S.done || S.busy || S.auto;
-    btnAuto.disabled = S.done || (S.busy && !S.auto);
-    btnAuto.textContent = S.auto ? (S.stop ? '停止中…' : '■ 停止') : '▶ 自动播放';
-    btnReset.disabled = false;
+    /* 只有一个主按钮：它的字会跟着状态变 */
+    if (S.done && S.per === 0) {
+      btnPlay.textContent = '糖不够发一轮';
+      btnPlay.disabled = true;
+    } else if (S.done) {
+      btnPlay.textContent = '↻ 再分一次';
+      btnPlay.disabled = false;
+    } else if (S.auto) {
+      btnPlay.textContent = S.stop ? '暂停中…' : '⏸ 暂停';
+      btnPlay.disabled = false;
+    } else if (S.per > 0) {
+      btnPlay.textContent = '▶ 继续';
+      btnPlay.disabled = false;
+    } else {
+      btnPlay.textContent = '▶ 开始分糖';
+      btnPlay.disabled = false;
+    }
+    btnReset.hidden = !(!S.auto && !S.done && S.per > 0);
   }
 
   /* 一颗糖从「还没分的糖」飞到盘子 p；落位之后才更新数字 */
@@ -770,27 +789,20 @@
     platesOut.textContent = platesRange.value;
     resetFromInputs();
   });
-  btnRound.addEventListener('click', async function () {
-    if (S.busy || S.auto || S.done) return;
-    if (S.left < S.plates) { S.done = true; render(false); return; }
-    var gen = S.gen;
-    S.busy = true;
-    render(false);
-    await playRound(gen);
-    if (S.gen !== gen) return;
-    S.busy = false;
-    render(false);
-  });
-  btnReset.addEventListener('click', resetFromInputs);
-  btnAuto.addEventListener('click', function () {
+  btnPlay.addEventListener('click', function () {
     if (S.auto) {
-      S.stop = true;
-      if (S.busy) btnAuto.textContent = '停止中…';
+      if (!S.stop) { S.stop = true; btnPlay.textContent = '暂停中…'; }
       return;
     }
-    if (S.done || S.busy) return;
+    if (S.done) {
+      if (S.per === 0) return;
+      resetFromInputs();
+      autoPlay();
+      return;
+    }
     autoPlay();
   });
+  btnReset.addEventListener('click', resetFromInputs);
 
   /* ── 02 示意图：两种问法 + 阵列 ───────────── */
   function fillGroups() {
