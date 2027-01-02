@@ -272,6 +272,50 @@
   .stepbox { display: flex; gap: 12px; align-items: flex-start; padding: 11px 13px; margin-top: 9px; border-radius: 12px; background: rgba(255, 255, 255, .03); border: 1px solid var(--line-soft); font-size: 14px; color: #c6d4e6; line-height: 1.8; }
   .stepnum { flex: none; width: 23px; height: 23px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(245, 180, 95, .1); border: 1px solid rgba(245, 180, 95, .25); color: var(--amber-light); font: 700 12px ui-monospace, SFMono-Regular, Consolas, monospace; margin-top: 2px; }
 
+  /* 84 ÷ 3 每一步的静态分糖图 */
+  .splitfig {
+    margin: 8px 0 2px; padding: 13px 14px; border-radius: 14px;
+    background: rgba(3, 7, 14, .46); border: 1px solid var(--line-soft);
+    display: grid; gap: 10px; justify-items: start;
+  }
+  .splitfig-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .fig-group { display: inline-flex; flex-direction: column; align-items: center; gap: 5px; max-width: 100%; }
+  .fig-items { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; }
+  .fig-cap { font-size: 12.5px; color: #b9c8dc; line-height: 1.55; text-align: center; }
+  .fig-cap b { color: var(--amber-light); font-weight: 700; }
+  .fig-plus { color: var(--muted); font-size: 16px; }
+  .fig-arrow { color: var(--amber-light); font-weight: 700; font-size: 12.5px; white-space: nowrap; }
+  .bundle {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 24px; padding: 0 5px;
+    border-radius: 8px; border: 1px solid rgba(255, 226, 179, .5);
+    background: linear-gradient(180deg, #ffd89c, #e9a54a);
+    color: #3a2409; font: 700 11px ui-monospace, SFMono-Regular, Consolas, monospace;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 2px 5px rgba(0, 0, 0, .3);
+  }
+  .bowls { display: flex; flex-wrap: wrap; gap: 9px; width: 100%; }
+  .bowl {
+    flex: 1 1 128px; min-width: 112px; max-width: 100%;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    padding: 8px 9px 10px; border-radius: 12px 12px 22px 22px;
+    border: 1px solid rgba(142, 170, 216, .2);
+    background: linear-gradient(180deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .012));
+  }
+  .bowl-name { font-size: 11.5px; color: var(--muted); }
+  .bowl.wide { flex: 1 1 100%; max-width: 380px; margin: 0 auto; }
+  .fig-pile {
+    display: flex; flex-wrap: wrap; gap: 4px 5px; justify-content: center;
+    padding: 7px 9px; border-radius: 12px; max-width: 100%;
+    border: 1px dashed rgba(245, 180, 95, .45); background: rgba(245, 180, 95, .05);
+  }
+  .fig-leftover { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; width: 100%; padding-top: 9px; border-top: 1px dashed var(--line-soft); }
+  .fig-eq { width: 100%; text-align: center; font-size: 15px; font-weight: 700; color: var(--amber-light); }
+  @media (max-width: 640px) {
+    .splitfig { padding: 11px 11px; gap: 9px; }
+    .bowl { flex-basis: 104px; min-width: 100px; padding: 7px 6px 9px; }
+    .bundle { min-width: 22px; height: 22px; padding: 0 4px; font-size: 10px; }
+    .fig-cap { font-size: 12px; }
+  }
+
   details.prereq {
     margin: 18px 0 0; border-radius: 16px; background: rgba(3, 7, 14, .42);
     border: 1px solid var(--line-soft);
@@ -513,10 +557,75 @@
       <div class="more-body">
         <p class="small">不是题目——这里把「84 ÷ 3」拆成一条能想通的思路，跟着走一遍就行。</p>
         <p class="small">把 84 想成 8 捆（每捆 10 颗）加 4 颗散糖，要平均分给 3 份。</p>
+
+        <div class="splitfig" role="img" aria-label="84 颗糖 = 8 捆，每捆 10 颗，再加 4 颗散糖">
+          <div class="splitfig-row">
+            <div class="fig-group">
+              <div class="fig-items" data-bundles="8"></div>
+              <div class="fig-cap">8 捆 · 每捆 10 颗（<b>80 颗</b>）</div>
+            </div>
+            <span class="fig-plus" aria-hidden="true">+</span>
+            <div class="fig-group">
+              <div class="fig-items" data-dots="4"></div>
+              <div class="fig-cap">4 颗散糖</div>
+            </div>
+          </div>
+          <div class="fig-cap">合起来：8 × 10 + 4 = <b>84 颗</b></div>
+        </div>
+
         <div class="stepbox"><span class="stepnum">1</span><div><b>分整捆。</b> 6 捆分给 3 份，每份 2 捆，也就是 20 颗。还剩 2 捆和 4 颗。</div></div>
+
+        <div class="splitfig" role="img" aria-label="三份每份拿到 2 捆（20 颗）；剩下 2 捆和 4 颗">
+          <div class="bowls">
+            <div class="bowl"><div class="bowl-name">第 1 份</div><div class="fig-items" data-bundles="2"></div><div class="fig-cap"><b>2 捆 = 20 颗</b></div></div>
+            <div class="bowl"><div class="bowl-name">第 2 份</div><div class="fig-items" data-bundles="2"></div><div class="fig-cap"><b>2 捆 = 20 颗</b></div></div>
+            <div class="bowl"><div class="bowl-name">第 3 份</div><div class="fig-items" data-bundles="2"></div><div class="fig-cap"><b>2 捆 = 20 颗</b></div></div>
+          </div>
+          <div class="fig-leftover">
+            <div class="fig-group"><div class="fig-items" data-bundles="2"></div><div class="fig-cap">剩下 2 捆</div></div>
+            <span class="fig-plus" aria-hidden="true">+</span>
+            <div class="fig-group"><div class="fig-items" data-dots="4"></div><div class="fig-cap">4 颗</div></div>
+            <span class="fig-cap">（不够每份再拿一捆）</span>
+          </div>
+        </div>
+
         <div class="stepbox"><span class="stepnum">2</span><div><b>拆开剩下的。</b> 2 捆拆开是 20 颗，加上原来的 4 颗，一共 24 颗。</div></div>
+
+        <div class="splitfig" role="img" aria-label="2 捆拆开是 20 颗，加上 4 颗，一共 24 颗">
+          <div class="splitfig-row">
+            <div class="fig-group"><div class="fig-items" data-bundles="2"></div><div class="fig-cap">2 捆 = 20 颗</div></div>
+            <span class="fig-arrow">拆开 →</span>
+            <div class="fig-group">
+              <div class="fig-pile" data-dots="24" data-small="1"></div>
+              <div class="fig-cap"><b>24 颗</b>（20 + 4）</div>
+            </div>
+          </div>
+        </div>
+
         <div class="stepbox"><span class="stepnum">3</span><div><b>分散糖。</b> 24 颗分给 3 份：每份 8 颗（因为 3 × 8 = 24）。</div></div>
+
+        <div class="splitfig" role="img" aria-label="24 颗平均分给 3 份，每份 8 颗">
+          <div class="bowls">
+            <div class="bowl"><div class="bowl-name">第 1 份</div><div class="fig-items" data-dots="8"></div><div class="fig-cap"><b>8 颗</b></div></div>
+            <div class="bowl"><div class="bowl-name">第 2 份</div><div class="fig-items" data-dots="8"></div><div class="fig-cap"><b>8 颗</b></div></div>
+            <div class="bowl"><div class="bowl-name">第 3 份</div><div class="fig-items" data-dots="8"></div><div class="fig-cap"><b>8 颗</b></div></div>
+          </div>
+        </div>
+
         <div class="stepbox"><span class="stepnum">4</span><div><b>合起来。</b> 每份 20 + 8 = 28 颗。所以 <b>84 ÷ 3 = 28</b>。</div></div>
+
+        <div class="splitfig" role="img" aria-label="每一份是 2 捆（20 颗）加 8 颗，共 28 颗">
+          <div class="bowls">
+            <div class="bowl wide">
+              <div class="bowl-name">每一份都是这样</div>
+              <div class="fig-items" data-bundles="2"></div>
+              <div class="fig-items" data-dots="8"></div>
+              <div class="fig-cap"><b>2 捆（20 颗）+ 8 颗 = 28 颗</b></div>
+            </div>
+          </div>
+          <div class="fig-eq">3 份都一样 → 84 ÷ 3 = 28</div>
+        </div>
+
         <p class="small">竖式只是把这几步写得更紧凑；它的道理，还是「一轮一轮分」。等你把分糖玩熟了，再看竖式就不怕了。</p>
       </div>
     </details>
@@ -541,6 +650,28 @@
     var el = document.createElement('span');
     el.className = 'candy' + (small ? ' sm' : '') + ' k' + ((i + offset) % 4) + (pop ? ' pop' : '');
     return el;
+  }
+
+  /* 84 ÷ 3 的静态分糖图：把 data-bundles / data-dots 画出来 */
+  function fillFigures() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-bundles]'), function (box) {
+      if (box.getAttribute('data-filled') === '1') return;
+      var n = Number(box.getAttribute('data-bundles')) || 0;
+      for (var i = 0; i < n; i++) {
+        var b = document.createElement('span');
+        b.className = 'bundle';
+        b.textContent = '10';
+        box.appendChild(b);
+      }
+      box.setAttribute('data-filled', '1');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-dots]'), function (box) {
+      if (box.getAttribute('data-filled') === '1') return;
+      var n = Number(box.getAttribute('data-dots')) || 0;
+      var small = box.getAttribute('data-small') === '1';
+      for (var i = 0; i < n; i++) box.appendChild(makeCandy(i, small, false));
+      box.setAttribute('data-filled', '1');
+    });
   }
 
   /* ── 01 分糖机：一颗一颗飞进盘子 ───────────── */
@@ -882,6 +1013,7 @@
   totalRange.value = '12';
   platesRange.value = '3';
   resetFromInputs();
+  fillFigures();
   fillGroups();
   fillArrays();
   wireQuiz();
