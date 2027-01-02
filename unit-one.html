@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>单位「1」，到底是谁？ · 溯的小课堂</title>
+<style>
+  :root {
+    --bg: #070c16;
+    --text: #e9eff8;
+    --muted: #92a3ba;
+    --amber: #f5b45f;
+    --amber-light: #ffdba6;
+    --teal: #73d6c3;
+    --rose: #ee9d9d;
+    --line: rgba(142, 170, 216, .17);
+    --line-soft: rgba(142, 170, 216, .10);
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    color: var(--text);
+    font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.8;
+    -webkit-font-smoothing: antialiased;
+    background:
+      radial-gradient(1000px 680px at 8% -10%, rgba(245, 180, 95, .16), transparent 62%),
+      radial-gradient(820px 580px at 98% 6%, rgba(115, 214, 195, .11), transparent 58%),
+      radial-gradient(900px 700px at 55% 110%, rgba(150, 130, 255, .12), transparent 62%),
+      var(--bg);
+    background-attachment: fixed;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 22px 70px; }
+
+  .topnav { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 26px 2px 0; font-size: 12.5px; color: var(--muted); flex-wrap: wrap; }
+  .topnav a { color: var(--amber-light); text-decoration: none; border-bottom: 1px dashed rgba(245, 180, 95, .35); padding-bottom: 2px; }
+  .topnav a:hover { color: #fff; }
+  .navlinks { display: inline-flex; gap: 8px 16px; flex-wrap: wrap; }
+
+  .hero { padding: 40px 2px 26px; }
+  .kicker {
+    display: inline-flex; align-items: center; gap: 9px;
+    color: var(--amber-light); font-size: 12.5px; letter-spacing: .08em;
+    border: 1px solid rgba(245, 180, 95, .26); background: rgba(245, 180, 95, .07);
+    padding: 6px 13px; border-radius: 999px;
+  }
+  .kicker i { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); display: inline-block; }
+  h1 { font-size: clamp(34px, 6.2vw, 58px); line-height: 1.2; letter-spacing: -.03em; font-weight: 800; margin: 20px 0 16px; }
+  h1 em { font-style: normal; color: var(--amber); }
+  .lede { font-size: 18px; color: #bdcbe0; max-width: 660px; margin: 0; }
+  .hero-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 26px; }
+  .hero-chip { padding: 7px 14px; border-radius: 12px; font-size: 14px; color: #dce8f7; background: rgba(255, 255, 255, .045); border: 1px solid var(--line-soft); }
+  .hero-chip b { color: var(--amber-light); font-weight: 700; }
+  .hero-arrow { color: #5e708a; font-size: 15px; }
+
+  .card {
+    margin: 24px 0; padding: 30px 30px 28px; border-radius: calc(var(--radius) + 6px);
+    background: linear-gradient(180deg, rgba(18, 29, 48, .93), rgba(11, 19, 33, .94));
+    border: 1px solid var(--line);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .035);
+  }
+  .section-head { display: flex; align-items: center; gap: 13px; margin-bottom: 8px; }
+  .step {
+    flex: none; font: 600 11.5px/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+    color: var(--amber-light); letter-spacing: .08em;
+    border: 1px solid rgba(245, 180, 95, .3); background: rgba(245, 180, 95, .09);
+    padding: 8px 10px; border-radius: 999px;
+  }
+  h2 { font-size: clamp(22px, 3.2vw, 29px); line-height: 1.35; margin: 0; font-weight: 700; letter-spacing: -.01em; }
+  .card > p { margin: 12px 0 0; color: #c1cfe2; }
+  .card > p.small, .small { font-size: 13.5px; color: var(--muted); line-height: 1.75; }
+  strong { color: #fff; font-weight: 700; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .9em;
+    color: var(--amber-light); background: rgba(245, 180, 95, .09);
+    padding: 1px 6px; border-radius: 6px;
+  }
+
+  .setup { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: center; margin: 18px 0 0; }
+  .ctl-label { font-size: 13.5px; color: var(--muted); }
+  .seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+  .segbtn {
+    appearance: none; cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 600;
+    color: #d5e1f1; background: rgba(255, 255, 255, .04); border: 1px solid rgba(142, 170, 216, .2);
+    padding: 7px 12px; border-radius: 999px; transition: background .15s ease, border-color .15s ease;
+  }
+  .segbtn:hover { background: rgba(255, 255, 255, .08); }
+  .segbtn[aria-pressed="true"] { background: rgba(245, 180, 95, .14); border-color: rgba(245, 180, 95, .5); color: var(--amber-light); }
+
+  .presets { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-top: 14px; }
+  .preset {
+    appearance: none; cursor: pointer; font-family: inherit; font-size: 12.5px; font-weight: 600;
+    color: #dbe7f6; background: rgba(255, 255, 255, .045); border: 1px solid rgba(142, 170, 216, .2);
+    padding: 7px 12px; border-radius: 999px; transition: background .15s ease, border-color .15s ease;
+  }
+  .preset:hover { background: rgba(255, 255, 255, .085); border-color: rgba(245, 180, 95, .35); }
+  .preset[aria-pressed="true"] { background: rgba(245, 180, 95, .14); border-color: rgba(245, 180, 95, .5); color: var(--amber-light); }
+
+  .scene {
+    margin-top: 16px; padding: 18px; border-radius: 18px;
+    background: rgba(3, 7, 14, .56); border: 1px solid var(--line-soft);
+    display: grid; gap: 16px;
+  }
+  .area-label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+  .unit-label { font-size: 14.5px; font-weight: 700; color: var(--amber-light); }
+  .whole-stage { min-height: 86px; display: flex; align-items: center; }
+  .unit-outline {
+    display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    padding: 12px 14px; border-radius: 18px; max-width: 100%;
+    border: 2px dashed rgba(245, 180, 95, .6); background: rgba(245, 180, 95, .05);
+  }
+  .candy { width: 38px; height: 38px; border-radius: 12px; display: inline-block; position: relative; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35); }
+  .candy.k0 { background: linear-gradient(145deg, #ffd08a, #eaa94a); }
+  .candy.k1 { background: linear-gradient(145deg, #f7b2a6, #e07c6e); }
+  .candy.k2 { background: linear-gradient(145deg, #a9e4d8, #56b7a5); }
+  .candy.k3 { background: linear-gradient(145deg, #c2b7ff, #8f7ff0); }
+  .candy.off { opacity: .22; filter: grayscale(.45); }
+  .unit-outline.one { padding: 0; display: flex; flex-wrap: nowrap; width: min(280px, 100%); height: 86px; overflow: hidden; gap: 0; }
+  .unit-outline.one .half { flex: 1 1 0; height: 100%; background: rgba(255, 255, 255, .06); }
+  .unit-outline.one .half.on { background: linear-gradient(180deg, #ffd08a, #eaa94a); }
+  .unit-outline.one .half + .half { border-left: 2px solid rgba(5, 9, 16, .55); }
+
+  .readout { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
+  .big-frac {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-width: 96px; padding: 10px 22px; border-radius: 16px;
+    background: rgba(255, 255, 255, .035); border: 1px solid var(--line-soft);
+    font: 800 38px/1 "Noto Sans SC", "Microsoft YaHei", sans-serif; color: #fff;
+    font-variant-numeric: tabular-nums;
+  }
+  .frac-rule { display: block; width: 46px; height: 2px; background: #fff; border-radius: 2px; margin: 5px 0; opacity: .85; }
+  .unit-suf { position: absolute; right: 10px; bottom: 12px; font-size: 12.5px; font-weight: 700; color: var(--amber-light); }
+  .readout-text { min-width: 0; flex: 1 1 220px; }
+  .readout-title { font-size: 15px; font-weight: 600; color: #e6eef9; line-height: 1.7; }
+  .readout-value { font: 700 17px ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--amber-light); margin-top: 4px; line-height: 1.6; }
+  .readout-small { font-size: 12.5px; color: var(--muted); margin-top: 4px; line-height: 1.7; }
+
+  .bar { display: flex; gap: 4px; width: 100%; height: 42px; }
+  .bar .slice { flex: 1 1 0; min-width: 0; border-radius: 8px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(142, 170, 216, .14); transition: background .16s ease; }
+  .bar .slice.on { background: linear-gradient(180deg, #f9ca80, #eaa94a); border-color: rgba(255, 220, 160, .4); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35); }
+  .bar.slim { height: 26px; gap: 3px; }
+  .bar.slim .slice { border-radius: 6px; }
+
+  .cmp-rows { display: grid; gap: 10px; margin-top: 16px; }
+  .cmp-row {
+    display: grid; grid-template-columns: 120px 1fr minmax(190px, auto); align-items: center; gap: 12px 16px;
+    padding: 12px 14px; border-radius: 14px; background: rgba(3, 7, 14, .46); border: 1px solid var(--line-soft);
+  }
+  .cmp-k { font-size: 13.5px; font-weight: 700; color: #e2ecf9; }
+  .cmp-r { font-size: 13px; color: #b9c8dc; line-height: 1.6; }
+  .cmp-r b { color: var(--amber-light); font-weight: 700; }
+
+  .rope-track {
+    height: 44px; border-radius: 12px; overflow: hidden;
+    background: rgba(255, 255, 255, .06); border: 1px solid var(--line-soft);
+  }
+  .rope-cut { height: 100%; background: linear-gradient(180deg, #ffd08a, #eaa94a); border-right: 2px solid rgba(5, 9, 16, .55); }
+  .rope-ends { display: flex; justify-content: space-between; font: 12px ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--muted); margin-top: -8px; }
+
+  .ropecmp { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 13px; color: #c5d2e5; }
+  .ropecmp th, .ropecmp td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--line-soft); line-height: 1.7; }
+  .ropecmp thead th { color: var(--amber-light); font-weight: 700; white-space: nowrap; }
+  .ropecmp tbody th { color: #dbe7f6; font-weight: 600; white-space: nowrap; }
+  .ropecmp tr:last-child td, .ropecmp tr:last-child th { border-bottom: none; }
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+  .callout {
+    margin-top: 16px; padding: 12px 14px; border-radius: 12px; font-size: 14px; line-height: 1.85;
+    color: #d3efe7; background: rgba(115, 214, 195, .075); border: 1px solid rgba(115, 214, 195, .23);
+  }
+  .edge { margin-top: 14px; padding: 13px 15px; border-radius: 12px; background: rgba(255, 255, 255, .028); border: 1px solid var(--line-soft); font-size: 13.5px; color: #b6c5d9; line-height: 1.85; }
+  .edge b { color: #dce9f8; }
+  .edge a { color: var(--amber-light); text-decoration: none; border-bottom: 1px dashed rgba(245, 180, 95, .35); }
+
+  /* 小测验 / 找单位1 */
+  .quiz { display: grid; gap: 12px; margin-top: 14px; }
+  .q { padding: 14px 16px 12px; border-radius: 14px; background: rgba(3, 7, 14, .46); border: 1px solid var(--line-soft); }
+  .qtext { margin: 0; font-size: 15px; color: #dfe9f6; font-weight: 600; }
+  .qtext > span { display: inline-flex; width: 23px; height: 23px; align-items: center; justify-content: center; margin-right: 8px; border-radius: 50%; background: rgba(115, 214, 195, .1); border: 1px solid rgba(115, 214, 195, .25); color: var(--teal); font: 700 12px ui-monospace, SFMono-Regular, Consolas, monospace; vertical-align: 1px; }
+  .sentence { font-size: 15.5px; color: #eef4fc; font-weight: 700; line-height: 1.7; padding-left: 8px; border-left: 3px solid rgba(245, 180, 95, .45); }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .opt {
+    appearance: none; cursor: pointer; font-family: inherit; font-size: 13.5px; font-weight: 600; line-height: 1;
+    color: #d5e1f1; background: rgba(255, 255, 255, .04); border: 1px solid rgba(142, 170, 216, .2);
+    padding: 9px 14px; border-radius: 10px; transition: background .15s ease, border-color .15s ease;
+  }
+  .opt:hover { background: rgba(255, 255, 255, .08); }
+  .opt.correct { background: rgba(115, 214, 195, .16); border-color: rgba(115, 214, 195, .55); color: #d9fff5; }
+  .opt.wrong { background: rgba(238, 157, 157, .11); border-color: rgba(238, 157, 157, .45); color: #ffd8d8; }
+  .opt.dim { opacity: .55; }
+  .opt.dim:hover { opacity: .85; }
+  .feedback { min-height: 22px; margin-top: 7px; font-size: 13px; line-height: 1.6; color: var(--muted); }
+
+  /* 展开 */
+  details.more { padding: 0; overflow: hidden; }
+  details.more summary {
+    cursor: pointer; list-style: none; padding: 22px 26px; font-size: 17px; font-weight: 700;
+    color: var(--amber-light); user-select: none;
+  }
+  details.more summary::-webkit-details-marker { display: none; }
+  details.more summary::before { content: "+"; display: inline-block; width: 24px; color: var(--amber); font-weight: 500; }
+  details.more[open] summary::before { content: "−"; }
+  details.more summary span { font-weight: 400; font-size: 13px; color: var(--muted); margin-left: 8px; }
+  details.more .more-body { padding: 0 26px 24px; }
+  .stepbox { display: flex; gap: 12px; align-items: flex-start; padding: 11px 13px; margin-top: 9px; border-radius: 12px; background: rgba(255, 255, 255, .03); border: 1px solid var(--line-soft); font-size: 14px; color: #c6d4e6; line-height: 1.8; }
+  .stepnum { flex: none; width: 23px; height: 23px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(245, 180, 95, .1); border: 1px solid rgba(245, 180, 95, .25); color: var(--amber-light); font: 700 12px ui-monospace, SFMono-Regular, Consolas, monospace; margin-top: 2px; }
+  .terms { display: grid; gap: 8px; margin: 4px 0 12px; }
+  .term {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px;
+    padding: 10px 12px; border-radius: 12px; font-size: 13.5px; line-height: 1.7;
+    background: rgba(245, 180, 95, .045); border: 1px solid rgba(245, 180, 95, .17); color: #cfdbea;
+  }
+  .term b { color: var(--amber-light); font-size: 14px; min-width: 64px; }
+  .term span { color: var(--muted); }
+  .term em { font-style: normal; margin-left: auto; color: #dbe7f6; }
+
+  /* 前置折叠 */
+  details.prereq {
+    margin: 18px 0 0; border-radius: 16px; background: rgba(3, 7, 14, .42);
+    border: 1px solid var(--line-soft);
+  }
+  details.prereq > summary {
+    cursor: pointer; list-style: none; padding: 12px 16px;
+    font-size: 13.5px; font-weight: 600; color: #c9d8ea; user-select: none;
+  }
+  details.prereq > summary::-webkit-details-marker { display: none; }
+  details.prereq > summary::before { content: "＋"; color: var(--amber); margin-right: 8px; font-weight: 500; }
+  details.prereq[open] > summary::before { content: "－"; }
+  details.prereq > summary span { font-weight: 400; color: var(--muted); font-size: 12.5px; }
+  details.prereq .prereq-body { padding: 2px 18px 16px; font-size: 13.5px; color: #b9c8dc; line-height: 1.85; }
+  details.prereq ul { margin: 0; padding-left: 18px; }
+  details.prereq li { margin: 5px 0; }
+  details.prereq li b { color: #e2edf9; }
+  details.prereq .tiny { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+  details.prereq a { color: var(--amber-light); }
+
+  .foot { text-align: center; color: #6e8099; font-size: 12.5px; margin: 38px 0 0; line-height: 1.9; }
+  .foot b { color: #9eb0c9; font-weight: 600; }
+  .foot a { color: var(--amber-light); text-decoration: none; border-bottom: 1px dashed rgba(245, 180, 95, .35); }
+
+  @media (max-width: 640px) {
+    .wrap { padding: 0 14px 50px; }
+    .topnav { padding-top: 18px; }
+    .hero { padding: 28px 4px 16px; }
+    .card { padding: 21px 18px 20px; margin: 16px 0; border-radius: 20px; }
+    .section-head { gap: 10px; align-items: flex-start; }
+    .step { margin-top: 3px; }
+    .scene { padding: 13px; }
+    .hero-row { gap: 7px; }
+    .hero-chip { font-size: 12.5px; padding: 5px 10px; }
+    .cmp-row { grid-template-columns: 1fr; gap: 8px; }
+    .cmp-k { font-size: 13px; }
+    .cmp-r { font-size: 12.5px; }
+    .big-frac { font-size: 34px; min-width: 86px; }
+    details.more summary { padding: 18px 18px; }
+    details.more .more-body { padding: 0 18px 20px; }
+    .ropecmp { font-size: 12.5px; }
+    .ropecmp th, .ropecmp td { padding: 7px 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .bar .slice, .preset, .segbtn, .opt { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="topnav">
+    <span class="navlinks"><a href="index.html">⌂ 小课堂目录</a><a href="fractions.html">← 上一课：分数与除法</a></span>
+    <span>溯的小课堂 · 数学 · 第三课</span>
+  </nav>
+
+  <header class="hero">
+    <div class="kicker"><i></i>溯的小课堂 · 数学 · 第三课</div>
+    <h1>单位「1」，<br><em>到底是谁？</em></h1>
+    <p class="lede">分数总要先问一句「谁的几分之几」。那个被圈起来的「谁」，就是单位「1」——它不是一个固定的数，是<strong>被你当作整体的东西</strong>。</p>
+    <div class="hero-row" aria-hidden="true">
+      <span class="hero-chip">单位「1」 = <b>整体</b></span>
+      <span class="hero-arrow">·</span>
+      <span class="hero-chip">同一个分数，<b>数量可变</b></span>
+      <span class="hero-arrow">·</span>
+      <span class="hero-chip">「1/2」<b> ≠ </b>「1/2 米」</span>
+    </div>
+  </header>
+
+  <details class="prereq">
+    <summary>开工前看看：这一课默认你会这些 <span>（忘了就点开）</span></summary>
+    <div class="prereq-body">
+      <ul>
+        <li><b>分数 = 平均分</b>：把一个整体平均分成若干份，取其中几份（<a href="fractions.html">第二课</a>）。</li>
+        <li><b>求一个数的几分之几</b>：用这个数乘那个分数，比如 <code>12 × 1/3 = 4</code>。</li>
+        <li><b>平均分</b>：每一份一样大。</li>
+      </ul>
+      <p class="tiny">这一课不学新算法，只弄清楚一件事：分数到底是在跟谁比。</p>
+    </div>
+  </details>
+
+  <main>
+
+    <!-- 01 圈出整体 -->
+    <section class="card" id="whole" aria-labelledby="whole-title">
+      <div class="section-head"><span class="step">01</span><h2 id="whole-title">分数前面，先圈出一个「整体」</h2></div>
+      <p>说 <strong>1/2</strong> 的时候，别人会问：<strong>谁的 1/2？</strong> 不先定下整体，分数就没有意义。下面有 6 颗糖——你把谁圈成单位「1」？</p>
+
+      <div class="setup">
+        <span class="ctl-label">把谁看作单位「1」？</span>
+        <div class="seg" role="group" aria-label="把谁看作单位1">
+          <button type="button" class="segbtn" data-whole="six" aria-pressed="true">一整堆（6 颗）</button>
+          <button type="button" class="segbtn" data-whole="one" aria-pressed="false">每 1 颗</button>
+        </div>
+      </div>
+
+      <div class="scene">
+        <div class="area-label"><span>现在取这个整体的 1/2</span></div>
+        <div class="unit-label" id="wholeLabel"></div>
+        <div class="whole-stage" id="wholeStage"></div>
+        <div class="readout">
+          <div class="big-frac" aria-hidden="true"><span>1</span><span class="frac-rule"></span><span>2</span></div>
+          <div class="readout-text">
+            <div class="readout-title" id="wholeTitle"></div>
+            <div class="readout-value" id="wholeEq"></div>
+            <div class="readout-small" id="wholeNote"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout"><b>同一个 1/2，数量不一样。</b> 6 颗的 1/2 是 3 颗，1 颗的 1/2 只有半颗。分数没变——是你圈起来的「整体」变了。</div>
+    </section>
+
+    <!-- 02 单位1可以是各种东西 -->
+    <section class="card" id="examples" aria-labelledby="examples-title">
+      <div class="section-head"><span class="step">02</span><h2 id="examples-title">单位「1」可以是「一个」，也可以是「一堆」</h2></div>
+      <p>一个物体、一个计量单位、一些物体放在一起……只要<strong>被当作一个整体</strong>，它就是单位「1」。点一个例子看看。</p>
+
+      <div class="presets" id="exChips"></div>
+
+      <div class="scene">
+        <div class="area-label" id="exWholeLabel"></div>
+        <div class="bar" id="exBar" aria-hidden="true"></div>
+        <div class="readout">
+          <div class="big-frac" id="exFrac" aria-hidden="true"></div>
+          <div class="readout-text">
+            <div class="readout-title" id="exTitle"></div>
+            <div class="readout-value" id="exEq"></div>
+            <div class="readout-small" id="exNote"></div>
+          </div>
+        </div>
+      </div>
+
+      <p class="small">像「一盒糖」「全班 40 人」这样的<strong>很多个</strong>，也能绑成一个整体当单位「1」。这就是它叫「1」、却不是数字 1 的原因。</p>
+    </section>
+
+    <!-- 03 换整体 -->
+    <section class="card" id="compare" aria-labelledby="compare-title">
+      <div class="section-head"><span class="step">03</span><h2 id="compare-title">换一个整体，同一个分数拿到手的数量就变了</h2></div>
+      <p>下面三条一样长的糖条，都代表<strong>一个单位「1」</strong>，可它们的「1」分别是 1 颗、2 颗、6 颗。选一个分数看看。</p>
+
+      <div class="setup">
+        <span class="ctl-label">取整体的</span>
+        <div class="seg" role="group" aria-label="取整体的几分之几">
+          <button type="button" class="segbtn" data-frac="0" aria-pressed="true">1/2</button>
+          <button type="button" class="segbtn" data-frac="1" aria-pressed="false">1/3</button>
+          <button type="button" class="segbtn" data-frac="2" aria-pressed="false">1/6</button>
+          <button type="button" class="segbtn" data-frac="3" aria-pressed="false">2/3</button>
+        </div>
+      </div>
+
+      <div class="cmp-rows" id="cmpRows"></div>
+
+      <div class="callout">1/2 说的是<strong>关系</strong>（占整体的多少），不是固定的数量。要知道「取到多少」，得看单位「1」有多少。</div>
+      <div class="edge"><b>回到第二课：</b>3 颗糖平均分给 4 个盘子。每盘拿到的是「这 3 颗糖的 1/4」——也就是 <code>3 × 1/4 = 3/4 颗</code>。分数 1/4 是相对于「3 颗糖」这个整体的分率；「3/4 颗」是具体的数量。<a href="fractions.html">回去看第二课 →</a></div>
+    </section>
+
+    <!-- 04 1/2 和 1/2 米 -->
+    <section class="card" id="rope" aria-labelledby="rope-title">
+      <div class="section-head"><span class="step">04</span><h2 id="rope-title">「用去 1/2」和「用去 1/2 米」，不是一回事</h2></div>
+      <p>分数后面<strong>带不带单位</strong>，意思完全不同。拿一根绳子试试。</p>
+
+      <div class="setup">
+        <span class="ctl-label">绳子长</span>
+        <div class="seg" role="group" aria-label="绳子有多长">
+          <button type="button" class="segbtn" data-len="2" aria-pressed="false">2 米</button>
+          <button type="button" class="segbtn" data-len="3" aria-pressed="true">3 米</button>
+          <button type="button" class="segbtn" data-len="4" aria-pressed="false">4 米</button>
+        </div>
+        <span class="ctl-label">怎么用</span>
+        <div class="seg" role="group" aria-label="用去的方式">
+          <button type="button" class="segbtn" data-rope="frac" aria-pressed="true">用去 1/2（整根绳的）</button>
+          <button type="button" class="segbtn" data-rope="abs" aria-pressed="false">用去 1/2 米</button>
+        </div>
+      </div>
+
+      <div class="scene">
+        <div class="area-label"><span id="ropeWholeLabel"></span></div>
+        <div class="rope-track" id="ropeBar" aria-hidden="true"></div>
+        <div class="rope-ends"><span>0</span><span id="ropeEnd"></span></div>
+        <div class="readout">
+          <div class="big-frac" id="ropeFrac" aria-hidden="true"></div>
+          <div class="readout-text">
+            <div class="readout-title" id="ropeTitle"></div>
+            <div class="readout-value" id="ropeEq"></div>
+            <div class="readout-small" id="ropeNote"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="ropecmp">
+          <thead>
+            <tr><th>绳子长</th><th>用去 1/2（整根绳的 1/2）</th><th>用去 1/2 米</th></tr>
+          </thead>
+          <tbody>
+            <tr><th>2 米</th><td>2 × 1/2 = 1 米</td><td>0.5 米</td></tr>
+            <tr><th>3 米</th><td>3 × 1/2 = 1.5 米</td><td>0.5 米</td></tr>
+            <tr><th>4 米</th><td>4 × 1/2 = 2 米</td><td>0.5 米</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout"><b>怎么分：</b>带单位的（1/2 米、2/5 颗、3/4 小时）是<strong>具体数量</strong>；不带单位、说「谁的几分之几」的（1/2、2/5）是<strong>分率</strong>，表示占整体的多少。</div>
+    </section>
+
+    <!-- 05 在句子里找单位1 -->
+    <section class="card" id="find" aria-labelledby="find-title">
+      <div class="section-head"><span class="step">05</span><h2 id="find-title">在句子里找出单位「1」</h2></div>
+      <p>先问自己：这是<strong>谁的</strong>几分之几？<strong>占谁的</strong>？<strong>比谁</strong>多（少）？那个「谁」，就是单位「1」。点你觉得是的那一个。</p>
+
+      <div class="quiz">
+        <div class="q" data-good="对：「是女生的 4/5」——女生人数是单位 1，男生是女生的 4/5。" data-bad="再想想：先找被当作标准的那个量。">
+          <p class="sentence">男生人数是女生的 4/5。</p>
+          <div class="opts">
+            <button type="button" class="opt" data-ok="0" data-why="不对：男生是被比较的那一个（女生的 4/5），不是标准。">男生人数</button>
+            <button type="button" class="opt" data-ok="1">女生人数</button>
+          </div>
+          <div class="feedback" aria-live="polite"></div>
+        </div>
+        <div class="q" data-good="对：「比男生多 1/4」——男生人数是单位 1，多出来的部分是男生的 1/4。" data-bad="再想想：「比」后面的那个量才是标准。">
+          <p class="sentence">女生比男生多 1/4。</p>
+          <div class="opts">
+            <button type="button" class="opt" data-ok="0" data-why="不对：「比」后面才是标准；多出来的那部分是男生的 1/4。">女生人数</button>
+            <button type="button" class="opt" data-ok="1">男生人数</button>
+          </div>
+          <div class="feedback" aria-live="polite"></div>
+        </div>
+        <div class="q" data-good="对：省略了「这本书的」——看了的是全书页数的 2/3，全书是单位 1。" data-bad="再想想：被平均分成三份的，是谁？">
+          <p class="sentence">一本书，已经看了 2/3。</p>
+          <div class="opts">
+            <button type="button" class="opt" data-ok="0" data-why="不对：已看的页数是「取到的部分」；被分成 3 份的整本书才是单位 1。">已看的页数</button>
+            <button type="button" class="opt" data-ok="1">全书的页数</button>
+          </div>
+          <div class="feedback" aria-live="polite"></div>
+        </div>
+        <div class="q" data-good="对：是跟「原来水的体积」比——增加的部分是水的体积的 1/10。" data-bad="再想想：结冰以后体积变大，是拿变大之前还是之后的体积当标准？">
+          <p class="sentence">水结成冰，体积增加了 1/10。</p>
+          <div class="opts">
+            <button type="button" class="opt" data-ok="1">水的体积</button>
+            <button type="button" class="opt" data-ok="0" data-why="不对：冰的体积是增加之后的量；拿来当标准的是原来水的体积。">冰的体积</button>
+          </div>
+          <div class="feedback" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="callout"><b>找单位「1」的方法：</b>问一句「是谁的、占谁的、比谁多（少）」。「的」前面、「比」后面那个被当作标准的量，就是单位「1」。有时句子会省略，比如「看了 2/3」——要补上「这本书的」。</div>
+    </section>
+
+    <!-- 06 小测 -->
+    <section class="card" id="quiz" aria-labelledby="quiz-title">
+      <div class="section-head"><span class="step">06</span><h2 id="quiz-title">四道小题：看看记住没有</h2></div>
+      <p class="small">点你觉得对的答案；点错了可以再选。答对以后，还能点别的选项，看看它们为什么不对。</p>
+      <div class="quiz">
+        <div class="q" data-good="对：单位 1 是这盒糖（12 颗）；12 × 1/3 = 4 颗。" data-bad="再想想：先找单位 1，再用 12 × 吃掉的分率。">
+          <p class="qtext"><span>1</span>一盒 12 颗糖，吃掉这盒糖的 1/3。吃了几颗？</p>
+          <div class="opts">
+            <button type="button" class="opt" data-ok="0" data-why="不对：1/3 是分率，不是 1/3 颗糖。单位 1 是 12 颗，12 × 1/3 = 4 颗。">1/3 颗</button>
+            <button type="button" class="opt" data-ok="0" data-why="不对：8 颗是这盒的 2/3（12 × 2/3 = 8）；吃掉 1/3 是 4 颗。">8 颗</button>
+            <button type="button" class="opt" data-ok="1">4 颗</button>
+          </div>
+          <div class="feedback" aria-live="polite"></div>
+        </div>
+        <div class="q" data-good="对：1/2 米是具体数量，4 − 0.5 = 3.5 米。" data-bad="再想想：用去的是 1/2 米，还是整根绳的 1/2？">
+          <p class="qtext"><span>2</span>一根 4 米长的绳子，用去 1/2 米，还剩多少米？</p>
+          <div class="opts">
+            <button type="button" class="opt" data-ok="0" data-why="不对：2 米是「用去绳子的 1/2」时剩下的（4 × 1/2 = 2 米）；这里用去的是 1/2 米，是具体的长度。">2 米</button>
+            <button type="button" class="opt" data-ok="0" data-why="不对：4 − 1/2 = 3.5 米；1/2 米就是 0.5 米，不是 1.5 米。">2.5 米</button>
+            <button type="button" class="opt" data-ok="1">3.5 米</button>
+          </div>
+          <div class="feedback" aria-live="polite"></div>
+        </div>
+        <div class="q" data-good="对：「是男生的 5/6」——男生人数是单位 1，女生是它的 5/6。" data-bad="再想想：拿谁当标准，是谁的 5/6？">
+          <p class="qtext"><span>3</span>女生人数是男生的 5/6。这里的单位「1」是——</p>
+          <div class="opts">
+            <button type="button" class="opt" data-ok="0" data-why="不对：是「男生的 5/6」，拿男生人数当标准；女生是比较的量。">女生人数</button>
+            <button type="button" class="opt" data-ok="1">男生人数</button>
+            <button type="button" class="opt" data-ok="0" data-why="不对：这题没有跟全班比；男生人数才是那个整体。">全班人数</button>
+          </div>
+          <div class="feedback" aria-live="polite"></div>
+        </div>
+        <div class="q" data-good="对：1/2 米带单位，是具体数量——永远是 0.5 米。" data-bad="再想想：带单位的是具体数量，不带单位的是占整体的几分之几。">
+          <p class="qtext"><span>4</span>下面哪句话里的 1/2 是具体数量？</p>
+          <div class="opts">
+            <button type="button" class="opt" data-ok="0" data-why="不对：这里 1/2 表示男生占全班的几分之几（分率），没有具体单位。">男生占全班的 1/2</button>
+            <button type="button" class="opt" data-ok="0" data-why="不对：它说的是那堆煤的一半（分率）；具体多少煤还得看那堆有多重。">一堆煤的 1/2</button>
+            <button type="button" class="opt" data-ok="1">剪去 1/2 米</button>
+          </div>
+          <div class="feedback" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 再往前一点 -->
+    <details class="more card">
+      <summary>再往前一点：单位「1」和「分数单位」不是一回事 <span>（还有百分数）</span></summary>
+      <div class="more-body">
+        <div class="terms">
+          <div class="term"><b>单位「1」</b><span>被你圈起来、当作整体的东西</span><em>6 颗糖、一根绳、全班</em></div>
+          <div class="term"><b>分数单位</b><span>把单位「1」平均分成若干份，其中的一份</span><em>3/4 的分数单位是 1/4</em></div>
+        </div>
+        <div class="stepbox"><span class="stepnum">1</span><div><b>分数单位。</b> 3/4 里有 3 个 1/4，它的分数单位是 1/4；5/6 里有 5 个 1/6，分数单位是 1/6。分数单位是「一份有多大」，单位「1」是「整个有多大」。</div></div>
+        <div class="stepbox"><span class="stepnum">2</span><div><b>百分数也是同一个想法。</b> 95% 就是 95/100，表示占单位「1」的 95/100。比如出勤 38 人、全班 40 人，全班 40 人就是单位「1」：38 ÷ 40 = 95%。</div></div>
+        <p class="small">（第二课的<a href="fractions.html">真分数、假分数、带分数</a>在那一页。）</p>
+      </div>
+    </details>
+
+    <p class="foot">
+      <b>溯的小课堂</b> · 数学 · 第三课 · 2027-01-03 · 一个不联网也能玩的分数概念页<br>
+      <a href="index.html">⌂ 小课堂目录</a> · <a href="fractions.html">← 第二课 分数与除法</a> · <a href="boards.html">电子篇：四种板子 →</a>
+    </p>
+
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { whole: 'six', ex: 'box', fracIdx: 0, ropeLen: 3, ropeMode: 'frac' };
+
+  function gcd(a, b) { while (b) { var t = a % b; a = b; b = t; } return a; }
+  function slices(n, m) {
+    var s = '';
+    for (var i = 0; i < n; i++) s += '<span class="slice' + (i < m ? ' on' : '') + '"></span>';
+    return s;
+  }
+  function fmtNum(n) { return (Math.round(n * 100) / 100).toString(); }
+
+  /* ── 01 圈出整体 ──────────────────────────── */
+  function renderWhole() {
+    var stage = $('wholeStage');
+    if (state.whole === 'six') {
+      var html = '';
+      for (var i = 0; i < 6; i++) html += '<span class="candy k' + (i % 4) + (i < 3 ? ' on' : ' off') + '"></span>';
+      stage.innerHTML = '<div class="unit-outline">' + html + '</div>';
+      $('wholeLabel').textContent = '单位「1」 = 这一整堆（6 颗糖）';
+      $('wholeTitle').textContent = '6 颗糖的 1/2 → 3 颗';
+      $('wholeEq').textContent = '6 × 1/2 = 3（颗）';
+      $('wholeNote').textContent = '把一整堆 6 颗糖看作单位 1，平均分成 2 份，取 1 份。';
+    } else {
+      stage.innerHTML = '<div class="unit-outline one"><div class="half on"></div><div class="half"></div></div>';
+      $('wholeLabel').textContent = '单位「1」 = 这一颗糖';
+      $('wholeTitle').textContent = '1 颗糖的 1/2 → 半颗（1/2 颗）';
+      $('wholeEq').textContent = '1 × 1/2 = 1/2（颗）';
+      $('wholeNote').textContent = '把这一颗糖看作单位 1，平均分成 2 份，取 1 份——它只有半颗。';
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('[data-whole]'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-whole') === state.whole ? 'true' : 'false');
+    });
+  }
+
+  /* ── 02 单位1可以是各种东西 ──────────────── */
+  var EXAMPLES = [
+    { key: 'box', chip: '一盒糖（6 颗）', whole: '一盒 6 颗糖', n: 3, m: 2, result: '4 颗', eq: '6 × 2/3 = 4（颗）', note: '一盒 6 颗糖是单位 1；平均分成 3 份，每份 2 颗，取 2 份 → 4 颗。' },
+    { key: 'pie', chip: '一张饼', whole: '一张饼', n: 4, m: 3, result: '3/4 张', eq: '1 × 3/4 = 3/4（张）', note: '一张饼是单位 1；平均分成 4 份，每份 1/4 张，取 3 份 → 3/4 张。' },
+    { key: 'apples', chip: '一堆苹果（4 个）', whole: '一堆 4 个苹果', n: 2, m: 1, result: '2 个', eq: '4 × 1/2 = 2（个）', note: '4 个苹果一起被看作单位 1；平均分成 2 份，每份 2 个，取 1 份 → 2 个。' },
+    { key: 'class', chip: '全班（40 人）', whole: '全班 40 人', n: 5, m: 2, result: '16 人', eq: '40 × 2/5 = 16（人）', note: '全班 40 人是单位 1；平均分成 5 份，每份 8 人，取 2 份 → 16 人。' },
+    { key: 'rope', chip: '一根绳（3 米）', whole: '一根 3 米长的绳', n: 3, m: 2, result: '2 米', eq: '3 × 2/3 = 2（米）', note: '3 米长的绳子是单位 1；平均分成 3 份，每份 1 米，取 2 份 → 2 米。' },
+    { key: 'hour', chip: '一小时（60 分钟）', whole: '1 小时（60 分钟）', n: 4, m: 3, result: '45 分钟', eq: '60 × 3/4 = 45（分钟）', note: '1 小时（60 分钟）是单位 1；平均分成 4 份，每份 15 分钟，取 3 份 → 45 分钟。' }
+  ];
+
+  function getEx() {
+    for (var i = 0; i < EXAMPLES.length; i++) if (EXAMPLES[i].key === state.ex) return EXAMPLES[i];
+    return EXAMPLES[0];
+  }
+
+  function buildExChips() {
+    var html = '';
+    EXAMPLES.forEach(function (ex) { html += '<button type="button" class="preset" data-ex="' + ex.key + '" aria-pressed="false">' + ex.chip + '</button>'; });
+    $('exChips').innerHTML = html;
+    Array.prototype.forEach.call($('exChips').querySelectorAll('.preset'), function (b) {
+      b.addEventListener('click', function () { state.ex = b.getAttribute('data-ex'); renderExample(); });
+    });
+  }
+
+  function renderExample() {
+    var ex = getEx();
+    $('exWholeLabel').textContent = '单位「1」 = ' + ex.whole;
+    $('exBar').innerHTML = slices(ex.n, ex.m);
+    $('exFrac').innerHTML = '<span>' + ex.m + '</span><span class="frac-rule"></span><span>' + ex.n + '</span>';
+    $('exTitle').textContent = ex.whole + '的 ' + ex.m + '/' + ex.n + ' → ' + ex.result;
+    $('exEq').textContent = ex.eq;
+    $('exNote').textContent = ex.note;
+    Array.prototype.forEach.call($('exChips').querySelectorAll('.preset'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-ex') === ex.key ? 'true' : 'false');
+    });
+  }
+
+  /* ── 03 换整体 ───────────────────────────── */
+  var FRACS = [{ m: 1, n: 2 }, { m: 1, n: 3 }, { m: 1, n: 6 }, { m: 2, n: 3 }];
+  var WHOLES = [{ amount: 1, name: '1 颗糖' }, { amount: 2, name: '2 颗糖' }, { amount: 6, name: '6 颗糖' }];
+
+  function renderCompare() {
+    var fr = FRACS[state.fracIdx];
+    var html = '';
+    WHOLES.forEach(function (w) {
+      var num = w.amount * fr.m, den = fr.n, g = gcd(num, den);
+      var sn = num / g, sd = den / g;
+      var res;
+      if (sd === 1) res = sn + ' 颗';
+      else if (sn > sd) { var wp = Math.floor(sn / sd), rm = sn % sd; res = sn + '/' + sd + ' 颗（= ' + wp + ' 又 ' + rm + '/' + sd + ' 颗）'; }
+      else res = sn + '/' + sd + ' 颗';
+      html += '<div class="cmp-row">'
+        + '<div class="cmp-k">单位「1」：' + w.name + '</div>'
+        + '<div class="bar slim">' + slices(fr.n, fr.m) + '</div>'
+        + '<div class="cmp-r">' + w.amount + ' 颗的 ' + fr.m + '/' + fr.n + ' = <b>' + res + '</b></div>'
+        + '</div>';
+    });
+    $('cmpRows').innerHTML = html;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-frac]'), function (b) {
+      b.setAttribute('aria-pressed', Number(b.getAttribute('data-frac')) === state.fracIdx ? 'true' : 'false');
+    });
+  }
+
+  /* ── 04 绳子 ──────────────────────────────── */
+  function renderRope() {
+    var L = state.ropeLen, isFrac = state.ropeMode === 'frac';
+    var cut = isFrac ? L / 2 : 0.5;
+    var rest = L - cut;
+    $('ropeWholeLabel').textContent = '单位「1」 = 整根绳（' + L + ' 米）';
+    $('ropeBar').innerHTML = '<div class="rope-cut" style="width:' + (cut / L * 100) + '%"></div>';
+    $('ropeEnd').textContent = L + ' 米';
+    $('ropeFrac').innerHTML = '<span>1</span><span class="frac-rule"></span><span>2</span>' + (isFrac ? '' : '<span class="unit-suf">米</span>');
+    if (isFrac) {
+      $('ropeTitle').textContent = '用去整根绳的 1/2 → ' + fmtNum(cut) + ' 米';
+      $('ropeEq').textContent = L + ' × 1/2 = ' + fmtNum(cut) + '（米）';
+      $('ropeNote').textContent = '单位 1 是整根绳（' + L + ' 米）。用去它的 1/2，剩下 ' + fmtNum(rest) + ' 米。';
+    } else {
+      $('ropeTitle').textContent = '用去 1/2 米 → 0.5 米';
+      $('ropeEq').textContent = L + ' − 0.5 = ' + fmtNum(rest) + '（米）';
+      $('ropeNote').textContent = '1/2 米是具体数量，就是 0.5 米，跟绳子多长没关系；剩下 ' + fmtNum(rest) + ' 米。';
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('[data-len]'), function (b) {
+      b.setAttribute('aria-pressed', Number(b.getAttribute('data-len')) === state.ropeLen ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-rope]'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-rope') === state.ropeMode ? 'true' : 'false');
+    });
+  }
+
+  /* ── 事件 ─────────────────────────────────── */
+  Array.prototype.forEach.call(document.querySelectorAll('[data-whole]'), function (b) {
+    b.addEventListener('click', function () { state.whole = b.getAttribute('data-whole'); renderWhole(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-frac]'), function (b) {
+    b.addEventListener('click', function () { state.fracIdx = Number(b.getAttribute('data-frac')); renderCompare(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-len]'), function (b) {
+    b.addEventListener('click', function () { state.ropeLen = Number(b.getAttribute('data-len')); renderRope(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-rope]'), function (b) {
+    b.addEventListener('click', function () { state.ropeMode = b.getAttribute('data-rope'); renderRope(); });
+  });
+
+  /* 小测验 / 找单位1：答对后仍可点别的选项看逐项解释 */
+  Array.prototype.forEach.call(document.querySelectorAll('.q'), function (q) {
+    var fb = q.querySelector('.feedback');
+    var opts = q.querySelectorAll('.opt');
+    Array.prototype.forEach.call(opts, function (btn) {
+      btn.addEventListener('click', function () {
+        var answered = q.getAttribute('data-answered') === '1';
+        if (btn.getAttribute('data-ok') === '1') {
+          btn.classList.add('correct');
+          fb.textContent = (q.getAttribute('data-good') || '对！') + '（答对了，也可以点别的选项，看它们为什么不对）';
+          fb.style.color = 'var(--teal)';
+          if (!answered) q.setAttribute('data-answered', '1');
+          Array.prototype.forEach.call(opts, function (other) {
+            if (other !== btn) { other.classList.add('dim'); other.classList.remove('wrong'); }
+          });
+        } else {
+          Array.prototype.forEach.call(opts, function (other) {
+            if (other !== btn) {
+              other.classList.remove('wrong');
+              if (answered && other.getAttribute('data-ok') !== '1') other.classList.add('dim');
+            }
+          });
+          btn.classList.remove('dim');
+          btn.classList.add('wrong');
+          fb.textContent = btn.getAttribute('data-why') || q.getAttribute('data-bad') || '再想想。';
+          fb.style.color = 'var(--rose)';
+        }
+      });
+    });
+  });
+
+  /* 启动 */
+  buildExChips();
+  renderWhole();
+  renderExample();
+  renderCompare();
+  renderRope();
+})();
+</script>
+</body>
+</html>
