@@ -257,7 +257,8 @@
   .opt:hover { background: rgba(255, 255, 255, .08); }
   .opt.correct { background: rgba(115, 214, 195, .16); border-color: rgba(115, 214, 195, .55); color: #d9fff5; }
   .opt.wrong { background: rgba(238, 157, 157, .11); border-color: rgba(238, 157, 157, .45); color: #ffd8d8; }
-  .opt.dim { opacity: .45; }
+  .opt.dim { opacity: .55; }
+  .opt.dim:hover { opacity: .85; }
   .feedback { min-height: 22px; margin-top: 7px; font-size: 13px; line-height: 1.6; color: var(--muted); }
 
   .terms { display: grid; gap: 8px; margin: 4px 0 12px; }
@@ -543,14 +544,14 @@
     <!-- 06 小测验 -->
     <section class="card" id="quiz" aria-labelledby="quiz-title">
       <div class="section-head"><span class="step">06</span><h2 id="quiz-title">轮到你：三道小题</h2></div>
-      <p class="small">点你觉得对的答案；点错了可以再选。</p>
+      <p class="small">点你觉得对的答案；点错了可以再选。答对以后，还能点别的选项，看看它们为什么不对。</p>
       <div class="quiz">
         <div class="q" data-good="对，3 ÷ 4 = 3/4：被除数 3 做分子，除数 4 做分母。" data-bad="再想想：被除数做分子，除数做分母。">
           <p class="qtext"><span>1</span>把 3 ÷ 4 写成分数，是下面哪个？</p>
           <div class="opts">
-            <button type="button" class="opt">4/3</button>
+            <button type="button" class="opt" data-why="不对：被除数 3 做分子，除数 4 做分母——4/3 是倒过来了（它是 3/4 的倒数）。">4/3</button>
             <button type="button" class="opt" data-ok="1">3/4</button>
-            <button type="button" class="opt">3 × 4</button>
+            <button type="button" class="opt" data-why="不对：分数就是除法，分数线是除号：3 ÷ 4 写成 3/4；3 × 4 = 12 是乘法。">3 × 4</button>
           </div>
           <div class="feedback" aria-live="polite"></div>
         </div>
@@ -558,17 +559,17 @@
           <p class="qtext"><span>2</span>14 ÷ 4 = 3 余 2，写成分数是？</p>
           <div class="opts">
             <button type="button" class="opt" data-ok="1">3 又 2/4</button>
-            <button type="button" class="opt">3 又 4/2</button>
-            <button type="button" class="opt">2 又 3/4</button>
+            <button type="button" class="opt" data-why="不对：余数 2 做分子，除数 4 做分母；而且 4/2 = 2，那就变成 3 又 2 = 5 了。">3 又 4/2</button>
+            <button type="button" class="opt" data-why="不对：整颗分到的是 3 颗，余下 2 颗再切成 4 份——整数部分是 3，分数部分是 2/4。">2 又 3/4</button>
           </div>
           <div class="feedback" aria-live="polite"></div>
         </div>
         <div class="q" data-good="对：4/4 = 4 ÷ 4 = 1；4/1 才等于 4。" data-bad="再想想：4/4 就是 4 ÷ 4。">
           <p class="qtext"><span>3</span>下面哪个分数等于 1？</p>
           <div class="opts">
-            <button type="button" class="opt">1/4</button>
+            <button type="button" class="opt" data-why="不对：1/4 = 1 ÷ 4 = 0.25，是四分之一；4/4 才等于 1。">1/4</button>
             <button type="button" class="opt" data-ok="1">4/4</button>
-            <button type="button" class="opt">4/1</button>
+            <button type="button" class="opt" data-why="不对：4/1 = 4 ÷ 1 = 4，是整数 4；4/4 = 4 ÷ 4 才等于 1。">4/1</button>
           </div>
           <div class="feedback" aria-live="polite"></div>
         </div>
@@ -780,16 +781,25 @@
     var opts = q.querySelectorAll('.opt');
     Array.prototype.forEach.call(opts, function (btn) {
       btn.addEventListener('click', function () {
-        if (q.getAttribute('data-answered') === '1') return;
+        var answered = q.getAttribute('data-answered') === '1';
         if (btn.getAttribute('data-ok') === '1') {
           btn.classList.add('correct');
-          fb.textContent = q.getAttribute('data-good') || '对！';
+          fb.textContent = (q.getAttribute('data-good') || '对！') + '（答对了，也可以点别的选项，看它们为什么不对）';
           fb.style.color = 'var(--teal)';
-          q.setAttribute('data-answered', '1');
-          Array.prototype.forEach.call(opts, function (other) { if (other !== btn) other.classList.add('dim'); });
+          if (!answered) q.setAttribute('data-answered', '1');
+          Array.prototype.forEach.call(opts, function (other) {
+            if (other !== btn) { other.classList.add('dim'); other.classList.remove('wrong'); }
+          });
         } else {
+          Array.prototype.forEach.call(opts, function (other) {
+            if (other !== btn) {
+              other.classList.remove('wrong');
+              if (answered && other.getAttribute('data-ok') !== '1') other.classList.add('dim');
+            }
+          });
+          btn.classList.remove('dim');
           btn.classList.add('wrong');
-          fb.textContent = q.getAttribute('data-bad') || '再想想。';
+          fb.textContent = btn.getAttribute('data-why') || q.getAttribute('data-bad') || '再想想。';
           fb.style.color = 'var(--rose)';
         }
       });
