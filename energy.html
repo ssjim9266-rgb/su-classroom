@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>电能，到底是什么？ · 溯的小课堂</title>
+<style>
+  :root {
+    --bg: #070c16;
+    --text: #e9eff8;
+    --muted: #92a3ba;
+    --amber: #f5b45f;
+    --amber-light: #ffdba6;
+    --teal: #73d6c3;
+    --rose: #ee9d9d;
+    --line: rgba(142, 170, 216, .17);
+    --line-soft: rgba(142, 170, 216, .10);
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    color: var(--text);
+    font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.8;
+    -webkit-font-smoothing: antialiased;
+    background:
+      radial-gradient(1000px 680px at 8% -10%, rgba(245, 180, 95, .16), transparent 62%),
+      radial-gradient(820px 580px at 98% 6%, rgba(115, 214, 195, .11), transparent 58%),
+      radial-gradient(900px 700px at 55% 110%, rgba(150, 130, 255, .12), transparent 62%),
+      var(--bg);
+    background-attachment: fixed;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 22px 70px; }
+
+  .topnav { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 26px 2px 0; font-size: 12.5px; color: var(--muted); flex-wrap: wrap; }
+  .topnav a { color: var(--amber-light); text-decoration: none; border-bottom: 1px dashed rgba(245, 180, 95, .35); padding-bottom: 2px; }
+  .topnav a:hover { color: #fff; }
+  .navlinks { display: inline-flex; flex-wrap: wrap; gap: 6px 14px; }
+
+  .hero { padding: 40px 2px 26px; }
+  .kicker {
+    display: inline-flex; align-items: center; gap: 9px;
+    color: var(--amber-light); font-size: 12.5px; letter-spacing: .08em;
+    border: 1px solid rgba(245, 180, 95, .26); background: rgba(245, 180, 95, .07);
+    padding: 6px 13px; border-radius: 999px;
+  }
+  .kicker i { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); display: inline-block; }
+  h1 { font-size: clamp(32px, 5.6vw, 54px); line-height: 1.22; letter-spacing: -.03em; font-weight: 800; margin: 20px 0 16px; }
+  h1 em { font-style: normal; color: var(--amber); }
+  .lede { font-size: 17.5px; color: #bdcbe0; max-width: 680px; margin: 0; }
+  .hero-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 26px; }
+  .hero-chip { padding: 7px 14px; border-radius: 12px; font-size: 14px; color: #dce8f7; background: rgba(255, 255, 255, .045); border: 1px solid var(--line-soft); }
+  .hero-chip b { color: var(--amber-light); font-weight: 700; }
+  .hero-arrow { color: #5e708a; font-size: 15px; }
+
+  .card {
+    margin: 24px 0; padding: 30px 30px 28px; border-radius: calc(var(--radius) + 6px);
+    background: linear-gradient(180deg, rgba(18, 29, 48, .93), rgba(11, 19, 33, .94));
+    border: 1px solid var(--line);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .035);
+  }
+  .section-head { display: flex; align-items: center; gap: 13px; margin-bottom: 8px; }
+  .step {
+    flex: none; font: 600 11.5px/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+    color: var(--amber-light); letter-spacing: .08em;
+    border: 1px solid rgba(245, 180, 95, .3); background: rgba(245, 180, 95, .09);
+    padding: 8px 10px; border-radius: 999px;
+  }
+  h2 { font-size: clamp(22px, 3.2vw, 29px); line-height: 1.35; margin: 0; font-weight: 700; letter-spacing: -.01em; }
+  h3 { font-size: 16px; line-height: 1.65; margin: 8px 0 0; font-weight: 600; color: #dbe7f6; }
+  .card > p { margin: 12px 0 0; color: #c1cfe2; }
+  .card > p.small, .small { font-size: 13.5px; color: var(--muted); line-height: 1.75; }
+  strong { color: #fff; font-weight: 700; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .9em;
+    color: var(--amber-light); background: rgba(245, 180, 95, .09);
+    padding: 1px 6px; border-radius: 6px;
+  }
+
+  /* 能量流 / 电荷回路 */
+  .ef { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin-top: 16px; }
+  .ef-box {
+    flex: 1 1 120px; min-width: 0; padding: 12px 10px; border-radius: 14px;
+    background: rgba(3, 7, 14, .46); border: 1px solid var(--line-soft);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center;
+  }
+  .ef-tag { font-size: 12px; color: var(--muted); }
+  .ef-chain { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 6px; font-size: 14px; line-height: 1.6; color: #dbe7f6; }
+  .ef-chain b { color: #fff; font-weight: 700; }
+  .ef-chain b.hot { color: var(--amber-light); }
+  .ef-chain i { font-style: normal; color: var(--amber); }
+  .ef-arrow { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 38px; color: var(--amber-light); font-size: 12px; line-height: 1.4; text-align: center; }
+  .ef-arrow .long { font-size: 20px; line-height: 1; }
+
+  .charge-loop {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 9px; margin-top: 12px; padding: 10px 13px;
+    border-radius: 12px; background: rgba(115, 214, 195, .05); border: 1px solid rgba(115, 214, 195, .18);
+    font-size: 13px; color: #b9d8d1; line-height: 1.7;
+  }
+  .cl-title { color: var(--muted); font-size: 12.5px; }
+  .cl-node { color: #dff7f1; font-weight: 600; }
+  .cl-arr { color: var(--teal); }
+  .cl-note { color: var(--teal); font-size: 12.5px; }
+
+  /* 滑杆 */
+  .controls { display: grid; gap: 10px; margin-top: 16px; }
+  .control {
+    display: grid; grid-template-columns: minmax(110px, 170px) 1fr 62px; align-items: center; gap: 6px 12px;
+    padding: 9px 13px; border-radius: 12px; background: rgba(3, 7, 14, .38);
+    border: 1px solid var(--line-soft); font-size: 13.5px; color: #cfdcee;
+  }
+  .control input[type="range"] { width: 100%; accent-color: var(--amber); height: 22px; cursor: pointer; }
+  .control output { text-align: right; color: var(--amber-light); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .formula {
+    margin-top: 14px; padding: 13px 16px; border-radius: 14px; text-align: center;
+    background: rgba(245, 180, 95, .07); border: 1px solid rgba(245, 180, 95, .22);
+    color: var(--amber-light); font-size: 18px; font-weight: 800; line-height: 1.7;
+    font-variant-numeric: tabular-nums;
+  }
+  .formula small { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 400; color: var(--muted); }
+  .result {
+    margin-top: 12px; padding: 12px 14px; border-radius: 12px; text-align: center;
+    background: rgba(3, 7, 14, .46); border: 1px solid var(--line-soft);
+  }
+  .result .big { display: block; font-size: clamp(20px, 3.6vw, 27px); font-weight: 800; color: var(--amber-light); line-height: 1.5; font-variant-numeric: tabular-nums; }
+  .result .sub { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); line-height: 1.7; font-variant-numeric: tabular-nums; }
+
+  /* 来去两边 */
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+  .box { padding: 14px 16px; border-radius: 14px; background: rgba(3, 7, 14, .46); border: 1px solid var(--line-soft); }
+  .box h3 { margin: 0; font-size: 16px; color: var(--amber-light); }
+  .box p { margin: 8px 0 0; font-size: 13.5px; color: #b9c8dc; line-height: 1.9; }
+  .box b { color: #dbe7f6; }
+  .callout {
+    margin-top: 14px; padding: 12px 14px; border-radius: 12px; font-size: 14px; line-height: 1.85;
+    color: #d3efe7; background: rgba(115, 214, 195, .075); border: 1px solid rgba(115, 214, 195, .23);
+  }
+  .callout b { color: #eafff9; }
+  .edge {
+    margin-top: 16px; padding: 13px 15px; border-radius: 12px;
+    background: rgba(255, 255, 255, .028); border: 1px solid var(--line-soft);
+    font-size: 13.5px; color: #b6c5d9; line-height: 1.85;
+  }
+  .edge b { color: #dce9f8; }
+
+  /* 小测验 */
+  .quiz { display: grid; gap: 12px; margin-top: 14px; }
+  .q { padding: 14px 16px 12px; border-radius: 14px; background: rgba(3, 7, 14, .46); border: 1px solid var(--line-soft); }
+  .qtext { margin: 0; font-size: 15px; color: #dfe9f6; font-weight: 600; }
+  .qtext > span { display: inline-flex; width: 23px; height: 23px; align-items: center; justify-content: center; margin-right: 8px; border-radius: 50%; background: rgba(115, 214, 195, .1); border: 1px solid rgba(115, 214, 195, .25); color: var(--teal); font: 700 12px ui-monospace, SFMono-Regular, Consolas, monospace; vertical-align: 1px; }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .opt {
+    appearance: none; cursor: pointer; font-family: inherit; font-size: 13.5px; font-weight: 600; line-height: 1.35;
+    color: #d5e1f1; background: rgba(255, 255, 255, .04); border: 1px solid rgba(142, 170, 216, .2);
+    padding: 9px 14px; border-radius: 10px; transition: background .15s ease, border-color .15s ease;
+  }
+  .opt:hover { background: rgba(255, 255, 255, .08); }
+  .opt.correct { background: rgba(115, 214, 195, .16); border-color: rgba(115, 214, 195, .55); color: #d9fff5; }
+  .opt.wrong { background: rgba(238, 157, 157, .11); border-color: rgba(238, 157, 157, .45); color: #ffd8d8; }
+  .opt.dim { opacity: .55; }
+  .opt.dim:hover { opacity: .85; }
+  .feedback { min-height: 22px; margin-top: 7px; font-size: 13px; line-height: 1.6; color: var(--muted); }
+
+  /* 折叠 */
+  details.more { padding: 0; overflow: hidden; margin-top: 24px; }
+  details.more summary { cursor: pointer; list-style: none; padding: 22px 26px; font-size: 17px; font-weight: 700; color: var(--amber-light); user-select: none; }
+  details.more summary::-webkit-details-marker { display: none; }
+  details.more summary::before { content: "+"; display: inline-block; width: 24px; color: var(--amber); font-weight: 500; }
+  details.more[open] summary::before { content: "−"; }
+  details.more summary span { font-weight: 400; font-size: 13px; color: var(--muted); margin-left: 8px; }
+  details.more .more-body { padding: 0 26px 24px; }
+  details.more .more-body > p.small:first-child { margin-top: 0; }
+  .stepbox {
+    display: flex; gap: 12px; align-items: flex-start; padding: 11px 13px; margin-top: 9px;
+    border-radius: 12px; background: rgba(255, 255, 255, .03); border: 1px solid var(--line-soft);
+    font-size: 14px; color: #c6d4e6; line-height: 1.8;
+  }
+  .stepnum {
+    flex: none; width: 23px; height: 23px; display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 50%; background: rgba(245, 180, 95, .1); border: 1px solid rgba(245, 180, 95, .25);
+    color: var(--amber-light); font: 700 12px ui-monospace, SFMono-Regular, Consolas, monospace; margin-top: 2px;
+  }
+
+  details.prereq {
+    margin: 18px 0 0; border-radius: 16px; background: rgba(3, 7, 14, .42);
+    border: 1px solid var(--line-soft);
+  }
+  details.prereq > summary { cursor: pointer; list-style: none; padding: 12px 16px; font-size: 13.5px; font-weight: 600; color: #c9d8ea; user-select: none; }
+  details.prereq > summary::-webkit-details-marker { display: none; }
+  details.prereq > summary::before { content: "＋"; color: var(--amber); margin-right: 8px; font-weight: 500; }
+  details.prereq[open] > summary::before { content: "－"; }
+  details.prereq > summary span { font-weight: 400; color: var(--muted); font-size: 12.5px; }
+  details.prereq .prereq-body { padding: 2px 18px 16px; font-size: 13.5px; color: #b9c8dc; line-height: 1.85; }
+  details.prereq ul { margin: 0; padding-left: 18px; }
+  details.prereq li { margin: 5px 0; }
+  details.prereq li b { color: #e2edf9; }
+  details.prereq .tiny { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+  details.prereq a { color: var(--amber-light); }
+
+  .foot { text-align: center; color: #6e8099; font-size: 12.5px; margin: 38px 0 0; line-height: 1.8; }
+  .foot b { color: #9eb0c9; font-weight: 600; }
+  .foot a { color: var(--amber-light); text-decoration: none; border-bottom: 1px dashed rgba(245, 180, 95, .35); }
+
+  @media (max-width: 640px) {
+    .wrap { padding: 0 14px 50px; }
+    .topnav { padding-top: 18px; }
+    .hero { padding: 28px 4px 16px; }
+    .hero-chip { font-size: 12.5px; padding: 5px 10px; }
+    .card { padding: 21px 18px 20px; margin: 16px 0; border-radius: 20px; }
+    .section-head { gap: 10px; align-items: flex-start; }
+    .step { margin-top: 3px; }
+    .control { grid-template-columns: 1fr auto; gap: 4px 10px; padding: 9px 11px; }
+    .control input[type="range"] { grid-column: 1 / -1; grid-row: 2; }
+    .result .big { font-size: 20px; }
+    .duo { grid-template-columns: 1fr; }
+    details.more { margin-top: 16px; }
+    details.more summary { padding: 18px 18px; font-size: 15.5px; }
+    details.more .more-body { padding: 0 18px 20px; }
+    .stepbox { padding: 10px 12px; font-size: 13.5px; gap: 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .opt { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="topnav">
+    <span class="navlinks"><a href="index.html">⌂ 小课堂目录</a><a href="kirchhoff.html">← 上一课：基尔霍夫定律</a></span>
+    <span>溯的小课堂 · 电子 · 第三课</span>
+  </nav>
+
+  <header class="hero">
+    <div class="kicker"><i></i>溯的小课堂 · 电子 · 第三课</div>
+    <h1>电能，<br><em>到底是什么？</em></h1>
+    <p class="lede">灯亮着，电流没有变少，电荷也没有消失。那灯“吃掉”的是什么？答案就是<strong>电能</strong>——它不是一种物质，而是能量的一种形式。</p>
+    <div class="hero-row" aria-hidden="true">
+      <span class="hero-chip">电荷 <b>绕圈，不减少</b></span>
+      <span class="hero-chip">电能 <b>换了个形式</b></span>
+      <span class="hero-arrow">→</span>
+      <span class="hero-chip">单位 <b>焦耳 J</b></span>
+    </div>
+  </header>
+
+  <details class="prereq">
+    <summary>开工前看看：这一课默认你会这些 <span>（忘了就点开）</span></summary>
+    <div class="prereq-body">
+      <ul>
+        <li><b>能量</b>：让东西动、发热、发光、发声的“本钱”，单位是<strong>焦耳（J）</strong>。</li>
+        <li><b>电流（I）</b>：电荷的定向移动，单位安培（A）；<strong>电压（U）</strong>：两点之间的电势差，单位伏特（V）。忘了就<a href="kirchhoff.html">回上一课：基尔霍夫定律</a>。</li>
+        <li><b>电荷量（Q）</b>：单位库仑（C）。<code>1 A</code> 就是每秒流进 <code>1 C</code> 电荷。</li>
+        <li><b>乘法</b>：这一课的计算只有“电压 × 电流 × 时间”，会做乘法就够了。</li>
+      </ul>
+      <p class="tiny">这一课先讲“电能是什么”，再讲“它有多少”；不会一上来就堆公式。</p>
+    </div>
+  </details>
+
+  <main>
+
+    <!-- 01 电能是什么 -->
+    <section class="card" id="what" aria-labelledby="what-title">
+      <div class="section-head"><span class="step">01</span><h2 id="what-title">电能，是能量的一种</h2></div>
+      <p>先把「电能」拆开看：它首先是<strong>能量</strong>的一种。能量不是一种看得见摸得着的东西，而是<strong>做功的本领</strong>——让灯发光、让水烧开、让电动机转起来，都要靠它。能量的单位是<strong>焦耳（J）</strong>。</p>
+      <p>那<strong>电能</strong>呢？在电路里，电源（比如电池）把别的能量变成电能，导线把电能送过去，用电器再把电能变成光、热、机械能。一句话：<strong>电流做功，靠的就是电能；电流做了多少功，就有多少电能变成了别的能量。</strong></p>
+
+      <div class="ef" role="img" aria-label="能量从电池流向灯：电池把化学能变成电能，灯把电能变成光能和内能">
+        <div class="ef-box"><span class="ef-tag">电池</span><span class="ef-chain"><b>化学能</b><i aria-hidden="true">→</i><b class="hot">电能</b></span></div>
+        <div class="ef-arrow" aria-hidden="true"><span>电能送过去</span><span class="long">→</span></div>
+        <div class="ef-box"><span class="ef-tag">灯</span><span class="ef-chain"><b class="hot">电能</b><i aria-hidden="true">→</i><b>光能 + 内能</b></span></div>
+      </div>
+      <div class="charge-loop" role="img" aria-label="电荷沿回路绕一圈回到电池，数量不变">
+        <span class="cl-title">电荷走的路</span>
+        <span class="cl-node">电池</span><span class="cl-arr" aria-hidden="true">→</span><span class="cl-node">灯</span><span class="cl-arr" aria-hidden="true">→</span><span class="cl-node">回到电池</span>
+        <span class="cl-note">绕一圈，数量不变</span>
+      </div>
+
+      <div class="callout"><b>谁在“干活”？</b> 电荷负责“送货”，能量负责“干活”。灯亮着的时候，进灯的电荷和出灯的电荷一样多；被消耗的是电能，它变成了光和热。</div>
+      <div class="edge"><b>别把它和电流搞混：</b>电流说的是“每秒流过多少电荷”（A）；电能说的是“总共能拿来做多少功”（J）。同样大的电流，电压越高、时间越长，送过去的电能就越多。</div>
+    </section>
+
+    <!-- 02 算一算 -->
+    <section class="card" id="calc" aria-labelledby="calc-title">
+      <div class="section-head"><span class="step">02</span><h2 id="calc-title">电能有多少？三个数相乘</h2></div>
+      <p>先看一句话：<strong>1 伏的电压，把 1 库仑电荷从一端推到另一端，电场做了 1 焦耳的功。</strong>写成式子就是 <code>W = Q × U</code>。而电流是每秒流过多少电荷（<code>Q = I × t</code>），代进去就得到：</p>
+
+      <div class="formula">W = U × I × t<small>电能 = 电压 × 电流 × 时间　（单位：J = V × A × s）</small></div>
+
+      <div class="controls">
+        <label class="control" for="enU">
+          <span>电压 U</span>
+          <input id="enU" type="range" min="1" max="12" step="1" value="6" aria-label="电压，伏特">
+          <output id="enUOut" for="enU">6 V</output>
+        </label>
+        <label class="control" for="enI">
+          <span>电流 I</span>
+          <input id="enI" type="range" min="0.1" max="2" step="0.1" value="0.5" aria-label="电流，安培">
+          <output id="enIOut" for="enI">0.5 A</output>
+        </label>
+        <label class="control" for="enT">
+          <span>时间 t</span>
+          <input id="enT" type="range" min="1" max="20" step="1" value="10" aria-label="时间，秒">
+          <output id="enTOut" for="enT">10 s</output>
+        </label>
+      </div>
+
+      <div class="result" id="energyResult" aria-live="polite">
+        <span class="big" id="enEq">6 V × 0.5 A × 10 s = 30 J</span>
+        <span class="sub" id="enSub">每秒 3 J（3 W），10 秒一共 30 J。</span>
+      </div>
+      <p class="small">拖一拖：电压、电流、时间，任何一个变大，电能都会变大。这里把电压、电流、时间都固定了；真实电路里，它们会随电阻、灯泡等一起变。</p>
+
+      <div class="callout"><b>先分清两个词：</b>每秒消耗多少电能，叫<strong>电功率</strong>（<code>P = U × I</code>，单位瓦 W）；总共消耗多少，才是<strong>电能</strong>（<code>W = P × t</code>，单位焦耳 J）。上面每秒 3 J 就是 3 W，亮 10 秒才积成 30 J。</div>
+    </section>
+
+    <!-- 03 从哪来到哪去 -->
+    <section class="card" id="flow" aria-labelledby="flow-title">
+      <div class="section-head"><span class="step">03</span><h2 id="flow-title">从哪来，到哪去</h2></div>
+      <p>电池、发电机、太阳能电池都是<strong>电源</strong>：把别的能量变成电能。灯、电热器、电动机都是<strong>用电器</strong>：把电能变成别的能量。</p>
+      <div class="duo">
+        <div class="box">
+          <h3>电能从哪来</h3>
+          <p><b>电池：</b>化学能 → 电能<br><b>发电机：</b>机械能 → 电能<br><b>太阳能电池：</b>光能 → 电能</p>
+        </div>
+        <div class="box">
+          <h3>电能到哪去</h3>
+          <p><b>灯：</b>电能 → 光能 + 内能<br><b>电动机：</b>电能 → 机械能<br><b>电热器：</b>电能 → 内能</p>
+        </div>
+      </div>
+      <div class="callout"><b>能量守恒：</b>电能不是被“消灭”了，只是换了一种形式。电池用久了没电，是电池里能变成电能的化学能少了；给充电电池充电，就是把电能变回化学能存起来。</div>
+      <div class="edge"><b>一个常见误会：</b>“灯把电用完了”听起来像电消失了。其实灯这一边得到的是光和热，电池那一边少的是化学能；电荷和电子始终没有消失。</div>
+    </section>
+
+    <!-- 04 小测 -->
+    <section class="card" id="quiz" aria-labelledby="quiz-title">
+      <div class="section-head"><span class="step">04</span><h2 id="quiz-title">四道小题：看看记住没有</h2></div>
+      <p class="small">点你觉得对的答案；点错了可以再选。答对以后，还能点别的选项，看看它们为什么不对。</p>
+      <div class="quiz">
+        <div class="q" data-good="对：电能是能量的一种形式。电源把化学能、机械能或光能变成电能，用电器再把电能变成光、热、机械能。" data-bad="再想想：电能是一种“东西”，还是能量的一种形式？">
+          <p class="qtext"><span>1</span>下面哪一句最接近“电能”？</p>
+          <div class="opts">
+            <button type="button" class="opt" data-ok="0" data-why="不对：电子不是“燃料”。在电路里，电子是搬运电荷的载流子，数量不会因为灯亮就变少；被消耗的是电能。">一种藏在电子里的燃料，用一点少一点</button>
+            <button type="button" class="opt" data-ok="1">能量的一种形式：电源把别的能变成它，用电器再把它变成光、热、机械能</button>
+            <button type="button" class="opt" data-ok="0" data-why="不对：电流是每秒流过多少电荷（A）；电能是能量（J），还和电压、时间有关。">就是电流的大小</button>
+          </div>
+          <div class="feedback" aria-live="polite"></div>
+        </div>
+        <div class="q" data-good="对：1 V 就是 1 J/C，所以 1 C 电荷经过 1 V 的电压，电场做功 1 J。" data-bad="再想想：1 V 的定义就是“每 1 C 电荷做 1 J 的功”。">
+          <p class="qtext"><span>2</span>1 V 的电压，把 1 C 电荷从一端移到另一端，电场做多少功？</p>
+          <div class="opts">
+            <button type="button" class="opt" data-ok="1">1 J</button>
+            <button type="button" class="opt" data-ok="0" data-why="不对：W（瓦）是功率的单位，表示每秒做多少功；这里问的是总共做了多少功，要用焦耳 J。">1 W</button>
+            <button type="button" class="opt" data-ok="0" data-why="不对：A（安培）是电流的单位，表示每秒流过多少电荷；不是能量。">1 A</button>
+          </div>
+          <div class="feedback" aria-live="polite"></div>
+        </div>
+        <div class="q" data-good="对：W = U × I × t = 6 V × 0.5 A × 10 s = 30 J。" data-bad="再想想：U × I 得到的是每秒的能量（功率），还要再乘时间。">
+          <p class="qtext"><span>3</span>一个灯两端 6 V、通过 0.5 A 的电流，亮了 10 s。它消耗的电能是多少？</p>
+          <div class="opts">
+            <button type="button" class="opt" data-ok="0" data-why="不对：6 × 0.5 = 3，这是每秒 3 J（功率 3 W）；还要乘 10 s，才是总电能 30 J。">3 J</button>
+            <button type="button" class="opt" data-ok="1">30 J</button>
+            <button type="button" class="opt" data-ok="0" data-why="不对：3 W 是功率，说的是每秒消耗 3 J；10 秒一共消耗 30 J。">3 W</button>
+          </div>
+          <div class="feedback" aria-live="polite"></div>
+        </div>
+        <div class="q" data-good="对：灯不消耗电荷，只消耗电能；电池是把化学能转成电能的装置，化学能少了，能提供的电能就少了。" data-bad="再想想：灯亮的时候，电子有没有变少？电池里减少的是什么？">
+          <p class="qtext"><span>4</span>电池用久了没电，是因为电子被灯“吃掉”了吗？</p>
+          <div class="opts">
+            <button type="button" class="opt" data-ok="0" data-why="不对：电子没有消失。在灯里，电荷流入多少就流出多少；电池没电，是里面能变成电能的化学能少了。">是，电子用完了</button>
+            <button type="button" class="opt" data-ok="1">不是：电池里能变成电能的化学能少了，电子并没有消失</button>
+            <button type="button" class="opt" data-ok="0" data-why="不对：导线里一直有电荷；电池电压下降是因为内部的化学能减少、内阻变大等，不是电荷被“吃光”了。">不是：电压被用光了，导线里没有电荷了</button>
+          </div>
+          <div class="feedback" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <details class="more card">
+      <summary>再往前想一步：电能和电功率，到底差在哪？ <span>（还有交流电的小知识）</span></summary>
+      <div class="more-body">
+        <p class="small">上面已经碰到“电功率”了。它和电能只差一个“时间”，但意思完全不同。</p>
+        <div class="stepbox"><span class="stepnum">1</span><div><b>电能是“总共多少”，电功率是“每秒多少”。</b> 电能 <code>W = U × I × t</code>，单位焦耳（J）；电功率 <code>P = U × I</code>，单位瓦（W），而 <code>1 W = 1 J/s</code>。一盏 100 W 的灯亮 1 秒，消耗 100 J；亮 10 秒，消耗 1000 J。</div></div>
+        <div class="stepbox"><span class="stepnum">2</span><div><b>家里说的“度”，是电能单位。</b> <code>1 度 = 1 kW·h = 1000 W × 3600 s = 3,600,000 J</code>。电器铭牌上写的“100 W”是电功率，不是它一小时就用 100 度电。</div></div>
+        <div class="stepbox"><span class="stepnum">3</span><div><b>交流电里，电荷并没有从发电厂一路跑到你家。</b> 插座里是交流电，电荷主要是在原地来回振动；能量靠电磁场传过来。所以“电子跑得有多快”和“电送得有多快”不是一回事。</div></div>
+      </div>
+    </details>
+
+    <p class="foot">
+      上一课：<a href="kirchhoff.html">基尔霍夫电流、电压定律</a> · <a href="index.html">⌂ 回小课堂目录</a><br>
+      <b>溯的小课堂</b> · 电子 · 第三课 · 2027-01-03 · 一个不联网也能玩的小课
+    </p>
+
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ── 02 电能计算 ───────────────────────────── */
+  var enU = $('enU'), enI = $('enI'), enT = $('enT');
+  function fmt(n) { return String(Math.round(n * 100) / 100); }
+  function renderEnergy() {
+    var u = Number(enU.value), i = Number(enI.value), t = Number(enT.value);
+    var per = u * i, w = per * t;
+    $('enUOut').textContent = u + ' V';
+    $('enIOut').textContent = i + ' A';
+    $('enTOut').textContent = t + ' s';
+    $('enEq').textContent = u + ' V × ' + i + ' A × ' + t + ' s = ' + fmt(w) + ' J';
+    $('enSub').textContent = '每秒 ' + fmt(per) + ' J（' + fmt(per) + ' W），' + t + ' 秒一共 ' + fmt(w) + ' J。';
+  }
+  enU.addEventListener('input', renderEnergy);
+  enI.addEventListener('input', renderEnergy);
+  enT.addEventListener('input', renderEnergy);
+
+  /* ── 小测验 ────────────────────────────────── */
+  Array.prototype.forEach.call(document.querySelectorAll('.q'), function (q) {
+    var fb = q.querySelector('.feedback');
+    var opts = q.querySelectorAll('.opt');
+    Array.prototype.forEach.call(opts, function (btn) {
+      btn.addEventListener('click', function () {
+        var answered = q.getAttribute('data-answered') === '1';
+        if (btn.getAttribute('data-ok') === '1') {
+          btn.classList.add('correct');
+          fb.textContent = (q.getAttribute('data-good') || '对！') + '（答对了，也可以点别的选项，看它们为什么不对）';
+          fb.style.color = 'var(--teal)';
+          if (!answered) q.setAttribute('data-answered', '1');
+          Array.prototype.forEach.call(opts, function (other) {
+            if (other !== btn) { other.classList.add('dim'); other.classList.remove('wrong'); }
+          });
+        } else {
+          Array.prototype.forEach.call(opts, function (other) {
+            if (other !== btn) {
+              other.classList.remove('wrong');
+              if (answered && other.getAttribute('data-ok') !== '1') other.classList.add('dim');
+            }
+          });
+          btn.classList.remove('dim');
+          btn.classList.add('wrong');
+          fb.textContent = btn.getAttribute('data-why') || q.getAttribute('data-bad') || '再想想。';
+          fb.style.color = 'var(--rose)';
+        }
+      });
+    });
+  });
+
+  /* ── 启动 ─────────────────────────────────── */
+  renderEnergy();
+})();
+</script>
+</body>
+</html>

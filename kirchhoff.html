@@ -142,6 +142,9 @@
     color: #d3efe7; background: rgba(115, 214, 195, .075); border: 1px solid rgba(115, 214, 195, .23);
   }
   .callout b { color: #eafff9; }
+  .callout a.term-link { color: var(--amber-light); font-weight: 700; text-decoration: none; border-bottom: 1px dashed rgba(245, 180, 95, .65); }
+  .callout a.term-link:hover { color: #fff; }
+  .term-hint { font-size: 12.5px; color: var(--muted); }
   .edge {
     margin-top: 16px; padding: 13px 15px; border-radius: 12px;
     background: rgba(255, 255, 255, .028); border: 1px solid var(--line-soft);
@@ -308,7 +311,7 @@
       <div class="kfig-eq" id="kclEq" aria-live="polite">流入 <b>5 A</b> = 流出 <b>2 A</b> + <b>3 A</b></div>
       <p class="small">拖动滑杆：支路 A 多拿一点，支路 B 就少一点；两条支路的电流加起来，永远等于流进来的总电流。（真实电路里，谁分多少由支路电阻决定；拖滑杆相当于换电阻。）</p>
 
-      <div class="callout"><b>灯吃掉的是什么？</b> 灯亮着的时候，流进灯的电流和流出灯的一样大。灯消耗的是<strong>电能</strong>（变成光和热），不是电荷，也不是电流；电荷没有在灯里消失。</div>
+      <div class="callout"><b>灯吃掉的是什么？</b> 灯亮着的时候，流进灯的电流和流出灯的一样大。灯消耗的是<strong><a class="term-link" href="energy.html">电能</a></strong>（变成光和热），不是电荷，也不是电流；电荷没有在灯里消失。<br><span class="term-hint">点「电能」两个字，可以专门看这一课 →</span></div>
       <div class="edge"><b>顺势一想：</b>串联只有一条路，没有岔路，所以<strong>电流处处相等</strong>；并联有岔路，所以<strong>总电流 = 各支路电流之和</strong>。这都是 KCL。</div>
     </section>
 
@@ -443,6 +446,7 @@
     </details>
 
     <p class="foot">
+      下一课：<a href="energy.html">电能，到底是什么？ →</a><br>
       上一课：<a href="boards.html">同一块电路，四种板子（电子篇）</a> · <a href="index.html">⌂ 回小课堂目录</a><br>
       <b>溯的小课堂</b> · 电子 · 第二课 · 2027-01-03 · 一个不联网也能玩的小课
     </p>
